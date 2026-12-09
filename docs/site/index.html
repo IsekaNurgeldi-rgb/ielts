@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BANDROOM</title>
+<meta name="claude:search" content="BANDROOM — платформа пробных экзаменов IELTS Academic: Listening с аудио, Reading, Writing и Speaking с таймерами и подсчётом тренировочного балла. Один пробник бесплатно, второй открывается кодом после оплаты 500 тенге. Тёмно-синий и слоновая кость, экзаменационный билет.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;650&family=Manrope:wght@500;600;700;800&family=Playfair+Display:ital@1&display=swap">
+<style>
+/* VOICE everyday: спокойная экзаменационная комната
+   IDEA экзаменационный билет и бланк ответов IELTS
+   PICTURE билеты пробников на тёмно-синем поле; внутри экзамена — бланк с таймером
+   COLOUR navy #0b192c, paper #faf7ef, red #e64b35 акцент, green только для «верно»
+   TYPE Oswald заголовки, Manrope текст, Playfair italic для одной фразы
+   LAYOUT главная: заголовок, два билета рядом; экзамен: верхняя панель, текст и вопросы в две колонки, на телефоне одна */
+:root{--navy:#0b192c;--navy2:#13243a;--ivory:#f3e8d3;--paper:#faf7ef;--ink:#101d2e;--red:#e64b35;--sand:#b8a58b;--line:#d6caba;--muted:#5b5146;--ok:#1f9d55}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--paper);color:var(--ink);font:500 16px/1.55 Manrope,Arial,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Oswald,"Arial Narrow",sans-serif;font-weight:650;line-height:1.05;letter-spacing:-.01em;margin:0;text-wrap:balance}
+p{margin:0}button{font:inherit;cursor:pointer;color:inherit}
+.wrap{max-width:1180px;margin:auto;padding-inline:max(4vw,16px)}
+.top{background:var(--navy);color:var(--ivory)}
+.nav{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-block:16px}
+.wm{font:650 24px Oswald,sans-serif;background:none;border:0;color:var(--ivory);padding:0}.wm b{color:var(--red)}
+.nav .btn{min-height:40px;padding:8px 16px}
+.hero{padding-block:28px 56px;display:grid;gap:28px}
+.hero h1{font-size:clamp(36px,6vw,58px);max-width:14ch}
+.hero p{color:var(--sand);max-width:56ch;margin-top:12px}
+.hero em{font-family:"Playfair Display",Georgia,serif;color:var(--ivory)}
+.tickets{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:20px}
+.ticket{background:var(--paper);color:var(--ink);border-radius:18px;padding:22px;position:relative;overflow:hidden;display:grid;gap:12px}
+.ticket::before,.ticket::after{content:"";position:absolute;top:64%;width:24px;height:24px;border-radius:50%;background:var(--navy)}
+.ticket::before{left:-12px}.ticket::after{right:-12px}
+.lbl{color:var(--muted);font-size:13px;font-weight:700}
+.ticket h2{font-size:30px}
+.parts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.parts span{background:#ece4d4;border-radius:8px;padding:7px 2px;text-align:center;font-size:12px;font-weight:700}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding-top:16px;border-top:2px dashed var(--line);flex-wrap:wrap}
+.pr{font:650 38px/1 Oswald,sans-serif;white-space:nowrap}.pr small{font-size:17px;color:var(--muted)}
+.tag{border:2px solid var(--ok);color:var(--ok);font:650 14px Oswald,sans-serif;padding:3px 9px;border-radius:6px;transform:rotate(-5deg)}
+.btn{background:var(--red);color:#fff;border:0;border-radius:12px;min-height:48px;padding:10px 20px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
+.btn.ghost{background:transparent;border:1.5px solid currentColor;color:inherit}
+.btn.dark{background:var(--ink)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.how{padding-block:48px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:28px}
+.how div{border-top:3px solid var(--ink);padding-top:14px}
+.how b{font:650 22px Oswald,sans-serif;display:block;margin-bottom:6px}
+.how p{color:var(--muted)}
+.foot{border-top:1px solid var(--line);padding-block:24px 40px;color:var(--muted);font-size:14px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.foot button{background:none;border:0;text-decoration:underline;color:var(--muted);padding:0}
+.sheet{position:fixed;inset:0;background:#0b192ccc;display:none;align-items:center;justify-content:center;padding:16px;z-index:9}
+.sheet.on{display:flex}
+.card{background:var(--paper);border-radius:18px;padding:24px;max-width:460px;width:100%;display:grid;gap:14px;max-height:92vh;overflow:auto}
+.card h2{font-size:28px}
+label{display:grid;gap:5px;font-weight:700;font-size:14px}
+input,textarea,select{font:inherit;font-size:16px;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);min-height:48px;width:100%}
+input:focus,textarea:focus,select:focus{outline:none;border-color:var(--ink)}
+button:focus-visible,a:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.msg{background:#ece4d4;border-radius:12px;padding:12px 14px;white-space:pre-wrap;font-size:15px}
+.err{color:var(--red);font-weight:700}
+.okm{background:#e8f5ec;color:#14532d;border-radius:12px;padding:12px 14px;font-weight:600}
+.small{font-size:14px;color:var(--muted)}
+.btns{display:flex;gap:10px;flex-wrap:wrap}
+/* exam */
+.bar{position:sticky;top:0;z-index:5;background:var(--navy);color:var(--ivory)}
+.bar .wrap{display:flex;align-items:center;gap:12px;padding-block:10px;flex-wrap:wrap}
+.skills{display:flex;gap:6px;flex:1;overflow-x:auto;scrollbar-width:none}
+.skills button{flex:none}
+@media(max-width:600px){.bar .wm{font-size:20px}.skills{order:3;flex-basis:100%}.timer{margin-left:auto}}
+.skills button{background:var(--navy2);border:0;border-radius:999px;padding:8px 14px;min-height:38px;color:var(--ivory);font-weight:700;font-size:14px}
+.skills button[aria-current=true]{background:var(--ivory);color:var(--ink)}
+.skills button.done::after{content:" ✓";color:var(--ok)}
+.timer{font:650 22px Oswald,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.timer.low{color:var(--red)}
+.exam{padding-block:24px 80px;display:grid;gap:20px}
+.secnav{display:flex;gap:6px;flex-wrap:wrap}
+.secnav button{border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:8px 14px;min-height:40px;font-weight:700;font-size:14px}
+.secnav button[aria-current=true]{border-color:var(--ink);background:var(--ink);color:var(--paper)}
+.split{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:860px){.split{grid-template-columns:minmax(0,1fr)}}
+.passage{background:#fff;border:1px solid var(--line);border-radius:14px;padding:22px;max-height:75vh;overflow:auto;position:sticky;top:76px}
+@media(max-width:860px){.passage{position:static;max-height:none}}
+.passage h3{font-size:24px;margin-bottom:12px}
+.passage p{margin-bottom:12px;line-height:1.7}
+.qs{display:grid;gap:12px}
+.q{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 16px;display:grid;gap:8px}
+.q .n{font:650 15px Oswald,sans-serif;color:var(--muted)}
+.q .t{font-size:12px;color:var(--muted);font-weight:700}
+.opts{display:grid;gap:6px}
+.opts label{display:flex;gap:10px;align-items:center;font-weight:600;border:1.5px solid var(--line);border-radius:10px;padding:9px 12px;min-height:44px;cursor:pointer}
+.opts input{width:20px;height:20px;min-height:0;accent-color:var(--red);flex:none}
+.opts label:has(input:checked){border-color:var(--ink);background:#f3ede1}
+.vis{font:600 14px ui-monospace,monospace;background:#ece4d4;border-radius:10px;padding:10px 12px;white-space:pre-wrap}
+.q.right{border-color:var(--ok)}.q.wrong{border-color:var(--red)}
+.fb{font-size:14px}.fb b{color:var(--ok)}
+audio{width:100%}
+.player{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;display:grid;gap:8px}
+table{border-collapse:collapse;width:100%;font-size:15px}th,td{border:1px solid var(--line);padding:6px 8px;text-align:left}td:not(:first-child),th:not(:first-child){text-align:right}
+.scroll{overflow-x:auto}
+textarea{min-height:320px;line-height:1.6;resize:vertical}
+.wc{font-weight:700;font-size:14px}
+.cue{background:var(--navy);color:var(--ivory);border-radius:14px;padding:20px;display:grid;gap:8px}
+.cue h3{font-size:24px}
+.big{font:650 clamp(48px,10vw,88px)/1 Oswald,sans-serif;font-variant-numeric:tabular-nums}
+.res{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:12px}
+.res div{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px}
+.res b{font:650 40px/1 Oswald,sans-serif;display:block;margin-top:6px}
+.res .all{background:var(--navy);color:var(--ivory);border:0}
+.res .all span{color:var(--sand)}
+.hide{display:none!important}
+.admin{padding-block:32px;display:grid;gap:16px;max-width:620px}
+code{font:700 16px ui-monospace,monospace;background:#fff3d6;padding:4px 8px;border-radius:6px;overflow-wrap:anywhere}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style></head><body>
+
+<div id="home">
+ <header class="top"><div class="wrap">
+  <nav class="nav"><button class="wm" data-go="home">BANDROOM<b>.</b></button><button class="btn ghost" id="openCode">Ввести код</button></nav>
+  <section class="hero">
+   <div><h1>Пробный IELTS Academic, как на экзамене</h1>
+   <p>Четыре части, настоящее время, аудио и подсчёт балла сразу после теста. <em>Первый пробник бесплатно.</em></p></div>
+   <div class="tickets" id="tickets"></div>
+  </section>
+ </div></header>
+ <main class="wrap">
+  <section class="how">
+   <div><b>Запишитесь</b><p>Нажмите «Записаться за 500 ₸» и отправьте готовое сообщение администратору в Telegram.</p></div>
+   <div><b>Оплатите</b><p>Администратор пришлёт реквизиты. После оплаты вы получите личный код.</p></div>
+   <div><b>Сдавайте</b><p>Введите код, и второй пробник откроется на этом устройстве. Прогресс сохраняется сам.</p></div>
+  </section>
+  <footer class="foot"><span>BANDROOM — независимая платформа. Баллы тренировочные и не являются официальным результатом IELTS.</span><button id="adminLink" class="hide">Панель администратора</button></footer>
+ </main>
+</div>
+
+<div id="examView" class="hide">
+ <div class="bar"><div class="wrap"><button class="wm" data-go="home">BANDROOM<b>.</b></button><div class="skills" id="skills"></div><div class="timer" id="timer" aria-live="off"></div></div></div>
+ <main class="wrap exam" id="exam"></main>
+</div>
+
+<div id="adminView" class="hide"><header class="top"><div class="wrap"><nav class="nav"><button class="wm" data-go="home">BANDROOM<b>.</b></button></nav></div></header>
+ <main class="wrap admin" id="admin"></main></div>
+
+<div class="sheet" id="sheet" role="dialog" aria-modal="true"><div class="card" id="sheetCard"></div></div>
+
+<script>
+{
+const ADMIN_TG="5972586843";
+const SALT="bandroom-v1";
+const NAMES={listening:"Listening",reading:"Reading",writing:"Writing",speaking:"Speaking"};
+const TIME={listening:35*60,reading:60*60,writing:60*60,speaking:13*60};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const store={get(k,d){try{return JSON.parse(localStorage.getItem("br:"+k))??d}catch{return d}},set(k,v){try{localStorage.setItem("br:"+k,JSON.stringify(v))}catch{}}};
+let EX=[],cur=null,skill="listening",sec=0,tick=null;
+
+async function sha(s){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s));return Array.from(new Uint8Array(b),x=>x.toString(16).padStart(2,"0")).join("").toUpperCase();}
+async function validCode(code){const m=/^BR-([A-Z0-9]{6})-([A-F0-9]{4})$/.exec(code.trim().toUpperCase());if(!m)return false;return (await sha(SALT+":"+m[1])).slice(0,4)===m[2];}
+async function makeCode(){const a="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";const body=Array.from(crypto.getRandomValues(new Uint8Array(6)),b=>a[b%a.length]).join("");return `BR-${body}-${(await sha(SALT+":"+body)).slice(0,4)}`;}
+const unlocked=id=>EX.find(e=>e.id===id)?.price===0||store.get("unlock:"+id,false);
+
+function show(v){for(const [k,el] of [["home",$("home")],["exam",$("examView")],["admin",$("adminView")]]) el.classList.toggle("hide",k!==v);scrollTo(0,0);}
+function sheet(html){$("sheetCard").innerHTML=html+`<button class="btn ghost" id="sheetClose">Закрыть</button>`;$("sheet").classList.add("on");$("sheetClose").onclick=closeSheet;}
+function closeSheet(){$("sheet").classList.remove("on");}
+$("sheet").onclick=e=>{if(e.target.id==="sheet")closeSheet();};
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeSheet();});
+document.querySelectorAll("[data-go=home]").forEach(b=>b.onclick=()=>{stopTimer();renderHome();show("home");});
+
+function renderHome(){
+  $("tickets").innerHTML=EX.map(e=>{
+    const open=unlocked(e.id),res=store.get("result:"+e.id,null);
+    return `<article class="ticket"><div class="lbl">IELTS Academic · ${esc(e.title)}</div><h2>${esc(e.subtitle)}</h2>
+    <div class="parts"><span>Listening</span><span>Reading</span><span>Writing</span><span>Speaking</span></div>
+    <div class="row"><div class="pr">${e.price?`${e.price} <small>₸</small>`:"Бесплатно"}</div>${open?`<span class="tag">${res?"Сдан · "+res:"Открыт"}</span>`:""}</div>
+    <div class="btns">${open?`<button class="btn" data-start="${e.id}">${store.get("state:"+e.id,null)?"Продолжить":"Начать"}</button>`:`<button class="btn" data-apply="${e.id}">Записаться за ${e.price} ₸</button><button class="btn ghost" data-code="1">У меня есть код</button>`}</div></article>`;}).join("");
+  document.querySelectorAll("[data-start]").forEach(b=>b.onclick=()=>startExam(b.dataset.start));
+  document.querySelectorAll("[data-apply]").forEach(b=>b.onclick=applyForm);
+  document.querySelectorAll("[data-code]").forEach(b=>b.onclick=codeForm);
+}
+function applyForm(){
+  sheet(`<h2>Записаться на пробник</h2><p class="small">Заполните, и мы подготовим сообщение для администратора.</p>
+  <form id="af" style="display:grid;gap:12px"><label for="an">Имя<input id="an" required minlength="2" maxlength="80" autocomplete="name"></label>
+  <label for="ac">Телефон или Telegram<input id="ac" required minlength="5" maxlength="120"></label>
+  <label for="at">Целевой балл, если есть<input id="at" type="number" min="4" max="9" step="0.5"></label>
+  <button class="btn">Подготовить сообщение</button></form><div id="aout"></div>`);
+  $("af").onsubmit=e=>{e.preventDefault();
+    const text=`Здравствуйте! Хочу пробный экзамен BANDROOM за 500 ₸.\nИмя: ${$("an").value.trim()}\nКонтакт: ${$("ac").value.trim()}\nЦель: ${$("at").value||"—"}`;
+    $("aout").innerHTML=`<div class="msg" id="amsg"></div><div class="btns"><button class="btn dark" id="acopy">Скопировать</button><a class="btn" href="tg://user?id=${ADMIN_TG}">Открыть Telegram</a></div><p class="small">Если Telegram не открылся, найдите администратора BANDROOM и вставьте сообщение.</p>`;
+    $("amsg").textContent=text;
+    $("acopy").onclick=async()=>{try{await navigator.clipboard.writeText(text);$("acopy").textContent="Скопировано ✓";}catch{$("acopy").textContent="Выделите текст выше";}};};
+}
+function codeForm(){
+  sheet(`<h2>Ввести код</h2><form id="cf" style="display:grid;gap:12px"><label for="cc">Код доступа<input id="cc" required placeholder="BR-XXXXXX-XXXX" spellcheck="false" autocapitalize="characters"></label><button class="btn">Открыть пробник</button></form><div id="cout"></div>`);
+  $("cf").onsubmit=async e=>{e.preventDefault();const code=$("cc").value.trim().toUpperCase();
+    if(!await validCode(code)) return $("cout").innerHTML=`<p class="err">Код не подошёл. Проверьте буквы и дефисы.</p>`;
+    const paid=EX.filter(x=>x.price>0);for(const x of paid) store.set("unlock:"+x.id,true);store.set("code",code);
+    $("cout").innerHTML=`<p class="okm">Готово. Пробник открыт на этом устройстве.</p>`;renderHome();};
+}
+$("openCode").onclick=codeForm;
+
+/* exam */
+function state(){return store.get("state:"+cur.id,{answers:{},left:{},done:{},writing:["",""]});}
+function save(s){store.set("state:"+cur.id,s);}
+function startExam(id){cur=EX.find(e=>e.id===id);const s=state();skill=["listening","reading","writing","speaking"].find(k=>!s.done[k])||"speaking";sec=0;show("exam");renderExam();}
+function renderSkills(){const s=state();$("skills").innerHTML=Object.keys(NAMES).map(k=>`<button data-k="${k}" aria-current="${k===skill}" class="${s.done[k]?"done":""}">${NAMES[k]}</button>`).join("");
+  document.querySelectorAll("#skills button").forEach(b=>b.onclick=()=>{skill=b.dataset.k;sec=0;renderExam();});}
+function stopTimer(){clearInterval(tick);tick=null;}
+function runTimer(){stopTimer();const s=state();if(s.done[skill]){$("timer").textContent="Сдано";return;}
+  if(s.left[skill]==null){s.left[skill]=TIME[skill];save(s);}
+  const draw=()=>{const t=state().left[skill];$("timer").textContent=`${String(Math.floor(t/60)).padStart(2,"0")}:${String(t%60).padStart(2,"0")}`;$("timer").classList.toggle("low",t<300);};
+  draw();tick=setInterval(()=>{const st=state();st.left[skill]=Math.max(0,st.left[skill]-1);save(st);draw();if(st.left[skill]===0){stopTimer();if(skill!=="speaking")finish(true);}},1000);}
+const norm=v=>String(v||"").toLowerCase().replace(/[’']/g,"'").replace(/\s+/g," ").trim();
+function qHtml(q,s,done){
+  const key=skill+":"+q.id,v=s.answers[key];
+  let body="";
+  if(q.visual) body+=`<div class="vis">${q.visual.map(esc).join("\n")}</div>`;
+  if(q.options){const multi=!!q.choose;body+=`<div class="opts">${q.options.map(o=>`<label><input type="${multi?"checkbox":"radio"}" name="${key}" value="${esc(o.value)}" ${(multi?(v||[]).includes(o.value):v===o.value)?"checked":""} ${done?"disabled":""}>${o.value!==o.label?`<b>${esc(o.value)}</b> `:""}${esc(o.label)}</label>`).join("")}</div>`;}
+  else body+=`<input name="${key}" value="${esc(v||"")}" autocomplete="off" spellcheck="false" ${done?"disabled":""} aria-label="Ответ ${q.id}">${q.limit?`<span class="t">${lim(q.limit)}</span>`:""}`;
+  let cls="",fb="";
+  if(done){const ok=score1(q,v);cls=ok===(q.choose&&q.each?q.choose:1)?"right":"wrong";fb=`<p class="fb">Ответ: <b>${esc(q.correct.join(q.choose?", ":" / "))}</b>. ${esc(q.explanation||"")}</p>`;}
+  const ids=q.choose&&q.each?`${q.id}–${q.id+q.choose-1}`:q.id;
+  return `<div class="q ${cls}"><span class="n">Вопрос ${ids} <span class="t">· ${esc(q.type)}</span></span><p>${esc(q.prompt)}</p>${body}${fb}</div>`;
+}
+const lim=l=>{const w=l.words===1?"одно слово":l.words?`не больше ${l.words} слов`:"";const n=l.numbers?(w?" и/или число":"число"):"";return ("Ответ: "+w+n).replace("Ответ: н","Ответ: н");};
+function score1(q,v){if(q.choose){const a=v||[];const hits=a.filter(x=>q.correct.includes(x)).length;return q.each?Math.max(0,hits-Math.max(0,a.length-q.choose)):(hits===q.correct.length&&a.length===q.choose?1:0);}
+  if(q.options) return v===q.correct[0]?1:0; return q.correct.some(c=>norm(c)===norm(v))?1:0;}
+function raw(k){const s=state();let n=0;for(const p of cur.paper[k]) for(const q of p.questions) n+=score1(q,s.answers[k+":"+q.id]);return n;}
+function band(k){const thr=cur.scoring[k],r=raw(k);let b=0;thr.forEach((t,i)=>{if(r>=t)b=i/2;});return b;}
+function bindInputs(){document.querySelectorAll("#exam input[name]").forEach(i=>{i.addEventListener(i.type==="text"||!i.type||i.type==="search"?"input":"change",()=>{
+  const s=state(),k=i.name;if(i.type==="checkbox"){const q=findQ(k);const all=[...document.querySelectorAll(`input[name="${CSS.escape(k)}"]:checked`)].map(x=>x.value);if(q&&all.length>q.choose){i.checked=false;return;}s.answers[k]=all;}
+  else s.answers[k]=i.value;save(s);});});}
+function findQ(key){const [k,id]=key.split(":");for(const p of cur.paper[k]) for(const q of p.questions) if(String(q.id)===id) return q;}
+function renderExam(){
+  renderSkills();const s=state(),done=!!s.done[skill],E=$("exam");runTimer();
+  if(skill==="listening"||skill==="reading"){
+    const parts=cur.paper[skill],p=parts[sec];
+    const nav=`<div class="secnav">${parts.map((x,i)=>`<button data-s="${i}" aria-current="${i===sec}">${skill==="listening"?"Part":"Passage"} ${i+1}</button>`).join("")}</div>`;
+    const left=skill==="listening"?`<div class="player"><b>${esc(p.title)}</b><audio controls preload="none" src="${esc(cur.audio[sec])}"></audio><p class="small">На экзамене запись звучит один раз. Здесь можно поставить на паузу.</p></div>`:
+      `<article class="passage"><h3>${esc(p.title)}</h3>${String(p.text).split(/\n+/).map(t=>`<p>${esc(t)}</p>`).join("")}</article>`;
+    E.innerHTML=`<div><h1>${NAMES[skill]}</h1><p class="small">${done?`Сдано. Результат: ${raw(skill)}/40, тренировочный балл ${band(skill).toFixed(1)}.`:"Ответы сохраняются автоматически."}</p></div>${nav}
+      <div class="split">${left}<div class="qs">${p.questions.map(q=>qHtml(q,s,done)).join("")}</div></div>
+      <div class="btns">${sec<parts.length-1?`<button class="btn dark" id="next">Следующая часть →</button>`:""}${done?"":`<button class="btn" id="fin">Завершить ${NAMES[skill]}</button>`}</div>`;
+    document.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>{sec=+b.dataset.s;renderExam();});
+    if($("next")) $("next").onclick=()=>{sec++;renderExam();};
+    bindInputs();
+  } else if(skill==="writing"){
+    E.innerHTML=`<div><h1>Writing</h1><p class="small">Задание 1 — минимум 150 слов (20 минут), задание 2 — минимум 250 слов (40 минут).</p></div>`+cur.paper.writing.map((w,i)=>`
+      <section class="split"><div class="passage"><h3>Task ${i+1}: ${esc(w.title)}</h3><p>${esc(w.task)}</p>${w.visual?`<p><b>${esc(w.visual.label)}</b></p><div class="scroll"><table><tr>${w.visual.columns.map(c=>`<th>${esc(c)}</th>`).join("")}</tr>${w.visual.rows.map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</table></div>`:""}${done?`<p class="small" style="margin-top:12px">${esc(w.guidance)}</p>`:""}</div>
+      <div class="qs"><label for="w${i}">Ваш ответ<textarea id="w${i}" ${done?"disabled":""}>${esc(s.writing[i])}</textarea></label><span class="wc" id="wc${i}"></span></div></section>`).join("")+
+      `<div class="btns">${done?`<p class="okm">Сдано. Чтобы получить оценку, отправьте тексты преподавателю кнопкой на странице результата.</p>`:`<button class="btn" id="fin">Завершить Writing</button>`}</div>`;
+    [0,1].forEach(i=>{const t=$("w"+i),c=$("wc"+i),min=i?250:150;const upd=()=>{const n=(t.value.match(/\S+/g)||[]).length;c.textContent=`${n} слов${n<min?` · нужно ещё ${min-n}`:" ✓"}`;c.style.color=n<min?"var(--red)":"var(--ok)";};upd();
+      t.oninput=()=>{const st=state();st.writing[i]=t.value;save(st);upd();};});
+  } else {
+    const sp=cur.paper.speaking;
+    E.innerHTML=`<div><h1>Speaking</h1><p class="small">Говорите вслух. Засеките себя: часть 2 — минута на подготовку и две минуты речи. Запись голоса здесь недоступна.</p></div>
+      <section class="q"><h3>Part 1 · Вводные вопросы</h3>${sp.intro.map(x=>`<p>• ${esc(x)}</p>`).join("")}</section>
+      <section class="cue"><h3>Part 2 · ${esc(sp.cue)}</h3><p>Вы должны сказать:</p>${sp.points.map(x=>`<p>— ${esc(x)}</p>`).join("")}<div class="big" id="spT">1:00</div><div class="btns"><button class="btn" id="prep">Подготовка 1 мин</button><button class="btn ghost" id="talk">Говорить 2 мин</button></div></section>
+      <section class="q"><h3>Part 3 · Обсуждение</h3>${(sp.discussion||[]).map(x=>`<p>• ${esc(x)}</p>`).join("")}${sp.followUp?`<p class="small">Дополнительно: ${esc(sp.followUp)}</p>`:""}</section>
+      <div class="btns">${done?`<p class="okm">Speaking отмечен как пройденный.</p>`:`<button class="btn" id="fin">Я ответил(а) на все части</button>`}</div>`;
+    let t2=null;const cd=sec=>{clearInterval(t2);let t=sec;const d=()=>{$("spT").textContent=`${Math.floor(t/60)}:${String(t%60).padStart(2,"0")}`;};d();t2=setInterval(()=>{t--;d();if(t<=0)clearInterval(t2);},1000);};
+    $("prep").onclick=()=>cd(60);$("talk").onclick=()=>cd(120);
+  }
+  if($("fin")) $("fin").onclick=()=>{sheet(`<h2>Завершить ${NAMES[skill]}?</h2><p>После этого ответы изменить нельзя.</p><button class="btn" id="yes">Да, завершить</button>`);$("yes").onclick=()=>{closeSheet();finish(false);};};
+}
+function finish(auto){
+  const s=state();s.done[skill]=true;save(s);stopTimer();
+  const next=["listening","reading","writing","speaking"].find(k=>!s.done[k]);
+  if(!next) return results();
+  sheet(`<h2>${auto?"Время вышло":"Готово"}</h2><p>${NAMES[skill]} сдан.${skill==="listening"||skill==="reading"?` Результат: ${raw(skill)}/40, тренировочный балл ${band(skill).toFixed(1)}.`:""}</p><button class="btn" id="go">Перейти к ${NAMES[next]}</button>`);
+  $("go").onclick=()=>{closeSheet();skill=next;sec=0;renderExam();};
+}
+function results(){
+  stopTimer();renderSkills();$("timer").textContent="Готово";
+  const s=state(),L=band("listening"),R=band("reading"),avg=(L+R)/2;
+  store.set("result:"+cur.id,`L ${L.toFixed(1)} · R ${R.toFixed(1)}`);
+  const report=`BANDROOM · ${cur.title}\nListening: ${raw("listening")}/40 (${L.toFixed(1)})\nReading: ${raw("reading")}/40 (${R.toFixed(1)})\n\nWriting Task 1:\n${s.writing[0]}\n\nWriting Task 2:\n${s.writing[1]}`;
+  $("exam").innerHTML=`<div><h1>Ваш результат</h1><p class="small">Тренировочная оценка BANDROOM по Listening и Reading. Writing и Speaking оценивает преподаватель. Это не официальный результат IELTS.</p></div>
+    <div class="res"><div><span>Listening</span><b>${L.toFixed(1)}</b><span class="small">${raw("listening")} из 40</span></div><div><span>Reading</span><b>${R.toFixed(1)}</b><span class="small">${raw("reading")} из 40</span></div><div class="all"><span>Среднее L+R</span><b>${(Math.round(avg*2)/2).toFixed(1)}</b></div></div>
+    <section class="q"><h3>Отправить Writing на проверку</h3><p class="small">Скопируйте отчёт с текстами и отправьте администратору в Telegram.</p><div class="btns"><button class="btn dark" id="rc">Скопировать отчёт</button><a class="btn" href="tg://user?id=${ADMIN_TG}">Открыть Telegram</a></div></section>
+    <div class="btns"><button class="btn ghost" id="rv">Посмотреть ответы</button><button class="btn ghost" id="again">Пройти заново</button></div>`;
+  $("rc").onclick=async()=>{try{await navigator.clipboard.writeText(report);$("rc").textContent="Скопировано ✓";}catch{$("rc").textContent="Не удалось скопировать";}};
+  $("rv").onclick=()=>{skill="listening";sec=0;renderExam();};
+  $("again").onclick=()=>{sheet(`<h2>Начать заново?</h2><p>Все ответы этого пробника будут удалены.</p><button class="btn" id="yes">Да, начать заново</button>`);$("yes").onclick=()=>{store.set("state:"+cur.id,null);store.set("result:"+cur.id,null);closeSheet();startExam(cur.id);};};
+}
+
+/* admin: only the artifact owner sees it */
+async function renderAdmin(){
+  const list=store.get("issued",[]);
+  $("admin").innerHTML=`<h1>Коды доступа</h1><p class="small">Создайте код после оплаты и отправьте ученику. Код открывает платный пробник на одном устройстве ученика.</p>
+   <label for="who">Для кого (имя или телефон)<input id="who" maxlength="80"></label><button class="btn" id="mk">Создать код</button><div id="mkout"></div>
+   <h2>Выданные коды</h2>${list.length?`<div class="scroll"><table><tr><th>Дата</th><th>Кому</th><th>Код</th></tr>${list.map(x=>`<tr><td>${esc(x.d)}</td><td>${esc(x.w)}</td><td>${esc(x.c)}</td></tr>`).join("")}</table></div>`:`<p class="small">Пока нет. Список хранится только в этом браузере.</p>`}`;
+  $("mk").onclick=async()=>{const c=await makeCode(),d=new Date();const row={d:`${d.getDate()}.${d.getMonth()+1}.${d.getFullYear()}`,w:$("who").value.trim()||"—",c};store.set("issued",[row,...list]);renderAdmin();
+    setTimeout(()=>{$("mkout").innerHTML=`<p class="okm">Код: <code id="nc"></code></p><button class="btn dark" id="cp">Скопировать</button>`;$("nc").textContent=c;$("cp").onclick=async()=>{try{await navigator.clipboard.writeText(c);$("cp").textContent="Скопировано ✓";}catch{}};},0);};
+}
+$("adminLink").onclick=()=>{renderAdmin();show("admin");};
+
+async function boot(){
+  try{const r=await fetch("exams.json");EX=await r.json();}catch{$("tickets").innerHTML=`<p class="err">Не удалось загрузить экзамены. Обновите страницу.</p>`;return;}
+  renderHome();
+  try{const user=await window.claude?.use?.("user");if(user&&await user.isOwner()) $("adminLink").classList.remove("hide");}catch{}
+}
+boot();
+}
+</script></body></html>
