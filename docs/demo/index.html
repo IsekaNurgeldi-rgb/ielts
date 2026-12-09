@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BANDROOM — тест</title>
+<meta name="claude:search" content="Интерактивная тестовая модель BANDROOM: слева сайт для ученика (заявка, ввод кода), справа Telegram-бот администратора с кнопками. Можно пройти весь путь заявка → оплата → код → экзамен. Всё работает внутри страницы, без настоящих платежей и сообщений.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;650&family=Manrope:wght@500;700&display=swap">
+<style>
+/* VOICE: деловой, спокойный, как сам BANDROOM
+   IDEA: экран телефона ученика рядом с чатом Telegram администратора
+   PICTURE: два живых «устройства», связанных одной заявкой
+   COLOUR and TYPE: navy #0b192c, paper #faf7ef, red #e64b35; Oswald + Manrope
+   LAYOUT: два столбца, на телефоне друг под другом */
+:root{color-scheme:light dark;--bg:light-dark(#faf7ef,#0b192c);--ink:light-dark(#101d2e,#f3e8d3);--card:light-dark(#fff,#13243a);--line:light-dark(#d6caba,#344050);--red:#e64b35;--muted:light-dark(#5b5146,#b8a58b);--tg:light-dark(#e7eef5,#0e1c2d);--bubble:light-dark(#fff,#1b3049)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.55 Manrope,Arial,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Oswald,"Arial Narrow",sans-serif;font-weight:650;line-height:1.05;margin:0;text-wrap:balance}
+.top{padding:24px max(5vw,16px) 8px;max-width:1240px;margin:auto}
+.top h1{font-size:clamp(28px,4vw,44px)}.top h1 span{color:var(--red)}
+.top p{color:var(--muted);margin:6px 0 0;max-width:70ch}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;padding:16px max(5vw,16px) 40px;max-width:1240px;margin:auto}
+@media(max-width:760px){.grid{grid-template-columns:minmax(0,1fr)}}
+.dev{border:1px solid var(--line);border-radius:18px;background:var(--card);overflow:hidden;display:flex;flex-direction:column;min-height:560px;box-shadow:0 10px 30px #0b192c1a}
+.bar{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line);font-weight:700}
+.bar small{color:var(--muted);font-weight:500;margin-left:auto}
+.site{padding:22px;display:flex;flex-direction:column;gap:14px}
+.wm{font-family:Oswald,sans-serif;font-size:22px;font-weight:650}.wm span{color:var(--red)}
+.tabs{display:flex;gap:8px;flex-wrap:wrap}
+.tabs button{border:1px solid var(--line);background:none;border-radius:999px;padding:8px 14px;min-height:40px;color:inherit;font:inherit}
+.tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+label{display:flex;flex-direction:column;gap:4px;font-weight:700;font-size:14px}
+input,textarea,select{font:inherit;font-size:16px;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:inherit;min-height:44px}
+.chk{flex-direction:row;align-items:center;font-weight:500}.chk input{min-height:0;width:20px;height:20px}
+.btn{background:var(--red);color:#fff;border:0;border-radius:10px;padding:12px 18px;min-height:46px;font:700 15px Manrope,sans-serif;cursor:pointer}
+.btn:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.note{background:var(--tg);border-radius:10px;padding:12px 14px;font-size:15px}
+.err{color:var(--red);font-weight:700}
+.price{font-family:Oswald,sans-serif;font-size:34px}
+.chat{background:var(--tg);flex:1;padding:14px;display:flex;flex-direction:column;gap:10px;overflow-y:auto;max-height:620px}
+.msg{background:var(--bubble);border-radius:12px;padding:10px 12px;white-space:pre-wrap;max-width:92%;font-size:15px;box-shadow:0 1px 2px #0002}
+.msg.me{align-self:flex-end;background:#2f7fd1;color:#fff}
+.kb{display:grid;gap:6px;margin-top:8px}.kb div{display:flex;gap:6px}
+.kb button{flex:1;border:0;border-radius:8px;padding:9px 6px;min-height:40px;background:light-dark(#dde7f1,#24405f);color:inherit;font:600 14px Manrope,sans-serif;cursor:pointer}
+code{font-weight:700;overflow-wrap:anywhere;background:light-dark(#fff3d6,#3a2f12);padding:2px 5px;border-radius:5px}
+.foot{max-width:1240px;margin:auto;padding:0 max(5vw,16px) 40px;color:var(--muted);font-size:14px}
+.reset{background:none;border:1px solid var(--line);border-radius:10px;padding:8px 14px;color:inherit;font:inherit;cursor:pointer;min-height:40px}
+</style></head><body>
+<header class="top"><h1>BANDROOM<span>.</span> — тест</h1>
+<p>Слева — сайт ученика, справа — ваш бот в Telegram. Подайте заявку слева и ведите её кнопками справа. Это модель для проверки, а не рабочая версия: денег, сообщений и настоящих кодов здесь нет.</p></header>
+<main class="grid">
+ <section class="dev" aria-label="Сайт ученика">
+  <div class="bar">🌐 Сайт ученика <small id="url">вашсайт/apply</small></div>
+  <div class="site">
+   <div class="wm">BANDROOM<span>.</span></div>
+   <div class="tabs"><button id="tApply" aria-pressed="true">Подать заявку</button><button id="tAct" aria-pressed="false">Ввести код</button></div>
+   <div id="pane"></div>
+  </div>
+ </section>
+ <section class="dev" aria-label="Telegram-бот">
+  <div class="bar">✈️ BANDROOM бот <small>администратор</small></div>
+  <div class="chat" id="chat"></div>
+ </section>
+</main>
+<p class="foot">Тариф: один полный пробный экзамен (Listening, Reading, Writing, Speaking) — 500 ₸, доступ 14 дней. Баллы на платформе тренировочные и не являются официальным результатом IELTS. <button class="reset" id="reset">Начать заново</button></p>
+<script>
+{
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const ST={PENDING:"Новая",AWAITING_PAYMENT:"Ждёт оплату",PAID:"Оплачена",ACTIVATION_PENDING:"Ждёт активации",ACTIVE:"Активна",REJECTED:"Отклонена",REFUNDED:"Возврат"};
+let apps=[],tab="apply",sent=null;
+const chat=document.getElementById("chat"),pane=document.getElementById("pane");
+const code=()=>"BR-"+Array.from({length:4},()=>Array.from(crypto.getRandomValues(new Uint8Array(4)),b=>b.toString(16).padStart(2,"0")).join("").toUpperCase()).join("-");
+const id8=()=>Array.from(crypto.getRandomValues(new Uint8Array(4)),b=>b.toString(16).padStart(2,"0")).join("").toUpperCase();
+function bot(text,kb){
+  const m=document.createElement("div");m.className="msg";m.innerHTML=text;
+  if(kb){const k=document.createElement("div");k.className="kb";
+    for(const row of kb){const r=document.createElement("div");for(const [t,fn] of row){const b=document.createElement("button");b.textContent=t;b.onclick=()=>{me(t);fn();};r.append(b);}k.append(r);}
+    m.append(k);}
+  chat.append(m);chat.scrollTop=chat.scrollHeight;
+}
+function me(t){const m=document.createElement("div");m.className="msg me";m.textContent=t;chat.append(m);}
+const menuKb=()=>[[["🆕 Новые заявки",()=>list(["PENDING"])],["💳 Оплаты",()=>list(["AWAITING_PAYMENT","PAID"])]],[["📊 Статистика",stats],["👥 Все заявки",()=>list(null)]]];
+function menu(){bot("🎛 <b>BANDROOM CONTROL CENTER</b>\nВыберите раздел:",menuKb());}
+function list(f){const rows=apps.filter(a=>!f||f.includes(a.status));
+  if(!rows.length) return bot("Здесь пока пусто.",[[["⬅️ Меню",menu]]]);
+  bot("Заявки:",[...rows.map(a=>[[`${a.id} · ${a.name} · ${ST[a.status]}`,()=>view(a)]]),[["⬅️ Меню",menu]]]);}
+function stats(){const n=s=>apps.filter(a=>a.status===s).length;
+  bot(`📊 Статистика\nЗаявок: ${apps.length}\nНовых: ${n("PENDING")}\nЖдут оплату: ${n("AWAITING_PAYMENT")}\nАктивных: ${n("ACTIVE")+n("ACTIVATION_PENDING")}\nПолучено: ${apps.filter(a=>a.paid).length*500} ₸`,[[["⬅️ Меню",menu]]]);}
+function ask(q,fn,a){bot("❓ "+q,[[["✅ Да",()=>{if(a._lock===q)return bot("Уже выполнено.");a._lock=q;fn();}],["✖️ Нет",()=>view(a)]]]);}
+function view(a){
+  const kb=[];
+  if(a.status==="PENDING") kb.push([["💳 Запросить оплату",()=>{a.status="AWAITING_PAYMENT";a._lock=null;bot(`Статус: Ждёт оплату.\nНапишите клиенту (${esc(a.contact)}), куда перевести 500 ₸.`);view(a);}]],[["❌ Отклонить",()=>ask("Отклонить заявку?",()=>{a.status="REJECTED";view(a);},a)]]);
+  if(a.status==="AWAITING_PAYMENT") kb.push([["✅ Оплата получена",()=>ask("Подтвердить получение 500 ₸?",()=>{a.status="PAID";a.paid=true;a._lock=null;view(a);},a)]]);
+  if(a.status==="PAID") kb.push([["🔑 Одобрить и выдать код",()=>ask("Одобрить и выдать код доступа?",()=>{a.code=code();a.status="ACTIVATION_PENDING";bot(`✅ Доступ выдан.\n\nКод (показывается один раз, перешлите клиенту):\n<code>${a.code}</code>\n\nКлиент вводит его на странице «Ввести код».`,[[["📋 Вставить код на сайт",()=>{sent=a.code;show("act");}]],[["⬅️ Меню",menu]]]);},a)]]);
+  if(["PAID","ACTIVATION_PENDING","ACTIVE"].includes(a.status)) kb.push([["↩️ Возврат",()=>ask("Оформить возврат и отозвать доступ?",()=>{a.status="REFUNDED";a.code=null;view(a);},a)]]);
+  kb.push([["⬅️ Меню",menu]]);
+  bot(`📄 <b>Заявка ${a.id}</b>\nСтатус: ${ST[a.status]}\nИмя: ${esc(a.name)}\nКонтакт: ${esc(a.contact)}\nТариф: пробный экзамен — 500 ₸\nЦель: ${a.target||"—"}`,kb);
+}
+function show(t){tab=t;document.getElementById("tApply").setAttribute("aria-pressed",t==="apply");document.getElementById("tAct").setAttribute("aria-pressed",t==="act");
+  document.getElementById("url").textContent=t==="apply"?"вашсайт/apply":"вашсайт/activate";
+  if(t==="apply"){pane.innerHTML=`<h2>Подать заявку</h2><div class="price">500 ₸</div><p>Один полный пробный экзамен: 4 части, доступ 14 дней.</p>
+   <form id="f" style="display:grid;gap:12px"><label>Имя<input name="n" required minlength="2" maxlength="80" autocomplete="name"></label>
+   <label>Телефон, Telegram или email<input name="c" required minlength="5" maxlength="120"></label>
+   <label>Целевой балл (необязательно)<input name="t" type="number" min="4" max="9" step="0.5"></label>
+   <label class="chk"><input type="checkbox" name="ok" required> Согласен на обработку данных для связи со мной</label>
+   <button class="btn">Отправить заявку</button></form>`;
+   document.getElementById("f").onsubmit=e=>{e.preventDefault();const d=new FormData(e.target);
+     const a={id:id8(),name:d.get("n").trim(),contact:d.get("c").trim(),target:d.get("t"),status:"PENDING"};apps.push(a);
+     pane.innerHTML=`<div class="note">✅ Заявка отправлена. Мы напишем вам по указанному контакту.</div><p>Теперь посмотрите на бота справа →</p>`;
+     bot(`🆕 <b>Новая заявка ${a.id}</b>\nИмя: ${esc(a.name)}\nТариф: пробный экзамен — 500 ₸\nЦель: ${a.target||"—"}`,[[["Открыть заявку",()=>view(a)]]]);};
+  } else {pane.innerHTML=`<h2>Ввести код доступа</h2><form id="g" style="display:grid;gap:12px"><label>Код<input name="k" required placeholder="BR-XXXXXXXX-…" spellcheck="false" autocapitalize="characters" value="${esc(sent||"")}"></label><button class="btn">Активировать</button></form><div id="res"></div>`;
+   document.getElementById("g").onsubmit=e=>{e.preventDefault();const k=new FormData(e.target).get("k").trim().toUpperCase();const r=document.getElementById("res");
+     const a=apps.find(x=>x.code===k);
+     if(!a||a.status==="REFUNDED") return r.innerHTML=`<p class="err">Код не найден или отозван.</p>`;
+     if(a.status==="ACTIVE") return r.innerHTML=`<p class="err">Этот код уже активирован на другом устройстве. Обратитесь к администратору.</p>`;
+     a.status="ACTIVE";sent=null;r.innerHTML=`<div class="note">🎉 Доступ открыт на 14 дней. Можно начинать пробный экзамен: Listening → Reading → Writing → Speaking.</div>`;
+     bot(`✅ Клиент ${esc(a.name)} активировал код (заявка ${a.id}).`);};
+  }}
+document.getElementById("tApply").onclick=()=>show("apply");document.getElementById("tAct").onclick=()=>show("act");
+document.getElementById("reset").onclick=()=>{apps=[];sent=null;chat.innerHTML="";menu();show("apply");};
+menu();show("apply");
+}
+</script></body></html>
