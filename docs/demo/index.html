@@ -41,11 +41,22 @@ input,textarea,select{font:inherit;font-size:16px;padding:11px 12px;border:1px s
 .kb{display:grid;gap:6px;margin-top:8px}.kb div{display:flex;gap:6px}
 .kb button{flex:1;border:0;border-radius:8px;padding:9px 6px;min-height:40px;background:light-dark(#dde7f1,#24405f);color:inherit;font:600 14px Manrope,sans-serif;cursor:pointer}
 code{font-weight:700;overflow-wrap:anywhere;background:light-dark(#fff3d6,#3a2f12);padding:2px 5px;border-radius:5px}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;max-width:1240px;margin:8px auto 0;padding:0 max(5vw,16px);list-style:none}
+.steps li{border-top:4px solid var(--line);padding-top:8px;font-size:14px;color:var(--muted);font-weight:700}
+.steps li.on{border-color:var(--red);color:var(--ink)}.steps li b{display:block;font-family:Oswald,sans-serif;font-size:13px;color:var(--muted)}
+.kb button.p{background:var(--red);color:#fff}.kb button.g{background:#1f9d55;color:#fff}
+.kb.used{opacity:.45;pointer-events:none}
+.track{margin-top:4px;border:1px solid var(--line);border-radius:12px;padding:14px;display:grid;gap:10px}
+.track div{display:flex;gap:10px;align-items:center;font-size:15px}.track i{width:22px;height:22px;border-radius:50%;border:2px solid var(--line);flex:none;font-style:normal;display:grid;place-items:center;font-size:12px}
+.track .ok i{background:#1f9d55;border-color:#1f9d55;color:#fff}.track .now i{border-color:var(--red)}.track .now{font-weight:700}
+.parts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.parts span{border:1px solid var(--line);border-radius:10px;padding:12px;font-weight:700;text-align:center}
+.r{display:none}@media(max-width:760px){.d{display:none}.r{display:inline}}
 .foot{max-width:1240px;margin:auto;padding:0 max(5vw,16px) 40px;color:var(--muted);font-size:14px}
 .reset{background:none;border:1px solid var(--line);border-radius:10px;padding:8px 14px;color:inherit;font:inherit;cursor:pointer;min-height:40px}
 </style></head><body>
 <header class="top"><h1>BANDROOM<span>.</span> — тест</h1>
-<p>Слева — сайт ученика, справа — ваш бот в Telegram. Подайте заявку слева и ведите её кнопками справа. Это модель для проверки, а не рабочая версия: денег, сообщений и настоящих кодов здесь нет.</p></header>
+<p><span class="d">Слева — сайт ученика, справа — ваш бот в Telegram. Подайте заявку слева и ведите её кнопками справа.</span><span class="r">Сверху — сайт ученика, ниже — ваш бот в Telegram.</span> Это модель для проверки, а не рабочая версия: денег, сообщений и настоящих кодов здесь нет.</p></header>
+<ol class="steps" id="steps"><li><b>1</b>Заявка</li><li><b>2</b>Оплата</li><li><b>3</b>Код выдан</li><li><b>4</b>Доступ открыт</li></ol>
 <main class="grid">
  <section class="dev" aria-label="Сайт ученика">
   <div class="bar">🌐 Сайт ученика <small id="url">вашсайт/apply</small></div>
@@ -72,9 +83,9 @@ const id8=()=>Array.from(crypto.getRandomValues(new Uint8Array(4)),b=>b.toString
 function bot(text,kb){
   const m=document.createElement("div");m.className="msg";m.innerHTML=text;
   if(kb){const k=document.createElement("div");k.className="kb";
-    for(const row of kb){const r=document.createElement("div");for(const [t,fn] of row){const b=document.createElement("button");b.textContent=t;b.onclick=()=>{me(t);fn();};r.append(b);}k.append(r);}
+    for(const row of kb){const r=document.createElement("div");for(const [t,fn] of row){const b=document.createElement("button");b.textContent=t;b.className=/Да|Оплата получена|Одобрить/.test(t)?"g":/Запросить|Открыть/.test(t)?"p":"";b.onclick=()=>{k.classList.add("used");me(t);fn();};r.append(b);}k.append(r);}
     m.append(k);}
-  chat.append(m);chat.scrollTop=chat.scrollHeight;
+  chat.append(m);chat.scrollTop=chat.scrollHeight;step();
 }
 function me(t){const m=document.createElement("div");m.className="msg me";m.textContent=t;chat.append(m);}
 const menuKb=()=>[[["🆕 Новые заявки",()=>list(["PENDING"])],["💳 Оплаты",()=>list(["AWAITING_PAYMENT","PAID"])]],[["📊 Статистика",stats],["👥 Все заявки",()=>list(null)]]];
@@ -94,6 +105,12 @@ function view(a){
   kb.push([["⬅️ Меню",menu]]);
   bot(`📄 <b>Заявка ${a.id}</b>\nСтатус: ${ST[a.status]}\nИмя: ${esc(a.name)}\nКонтакт: ${esc(a.contact)}\nТариф: пробный экзамен — 500 ₸\nЦель: ${a.target||"—"}`,kb);
 }
+function step(){const a=apps.at(-1);const n=!a?0:{PENDING:1,AWAITING_PAYMENT:2,PAID:2,ACTIVATION_PENDING:3,ACTIVE:4}[a.status]||1;
+  document.querySelectorAll("#steps li").forEach((li,i)=>li.classList.toggle("on",i<n));
+  if(tab==="apply"&&a&&document.getElementById("track")) track(a);}
+function track(a){const lv={PENDING:0,AWAITING_PAYMENT:1,PAID:2,ACTIVATION_PENDING:2,ACTIVE:3,REJECTED:-1,REFUNDED:-1}[a.status];
+  const items=["Заявка принята","Ожидаем оплату 500 ₸","Оплата получена — ждите код","Доступ открыт"];
+  document.getElementById("track").innerHTML=lv<0?`<div class="now"><i>!</i>Заявка ${a.status==="REJECTED"?"отклонена":"закрыта, деньги возвращены"}</div>`:items.map((t,i)=>`<div class="${i<lv||(i===lv&&lv===3)?"ok":i===lv?"now":""}"><i>${i<lv||(lv===3&&i===3)?"✓":""}</i>${t}</div>`).join("");}
 function show(t){tab=t;document.getElementById("tApply").setAttribute("aria-pressed",t==="apply");document.getElementById("tAct").setAttribute("aria-pressed",t==="act");
   document.getElementById("url").textContent=t==="apply"?"вашсайт/apply":"вашсайт/activate";
   if(t==="apply"){pane.innerHTML=`<h2>Подать заявку</h2><div class="price">500 ₸</div><p>Один полный пробный экзамен: 4 части, доступ 14 дней.</p>
@@ -104,14 +121,14 @@ function show(t){tab=t;document.getElementById("tApply").setAttribute("aria-pres
    <button class="btn">Отправить заявку</button></form>`;
    document.getElementById("f").onsubmit=e=>{e.preventDefault();const d=new FormData(e.target);
      const a={id:id8(),name:d.get("n").trim(),contact:d.get("c").trim(),target:d.get("t"),status:"PENDING"};apps.push(a);
-     pane.innerHTML=`<div class="note">✅ Заявка отправлена. Мы напишем вам по указанному контакту.</div><p>Теперь посмотрите на бота справа →</p>`;
+     pane.innerHTML=`<div class="note">✅ Заявка отправлена. Мы напишем вам по указанному контакту.</div><div class="track" id="track"></div><p>Статус обновляется сам. <span class="d">Теперь ведите заявку в боте справа →</span><span class="r">Теперь ведите заявку в боте ниже ↓</span></p>`;track(a);
      bot(`🆕 <b>Новая заявка ${a.id}</b>\nИмя: ${esc(a.name)}\nТариф: пробный экзамен — 500 ₸\nЦель: ${a.target||"—"}`,[[["Открыть заявку",()=>view(a)]]]);};
   } else {pane.innerHTML=`<h2>Ввести код доступа</h2><form id="g" style="display:grid;gap:12px"><label>Код<input name="k" required placeholder="BR-XXXXXXXX-…" spellcheck="false" autocapitalize="characters" value="${esc(sent||"")}"></label><button class="btn">Активировать</button></form><div id="res"></div>`;
    document.getElementById("g").onsubmit=e=>{e.preventDefault();const k=new FormData(e.target).get("k").trim().toUpperCase();const r=document.getElementById("res");
      const a=apps.find(x=>x.code===k);
      if(!a||a.status==="REFUNDED") return r.innerHTML=`<p class="err">Код не найден или отозван.</p>`;
      if(a.status==="ACTIVE") return r.innerHTML=`<p class="err">Этот код уже активирован на другом устройстве. Обратитесь к администратору.</p>`;
-     a.status="ACTIVE";sent=null;r.innerHTML=`<div class="note">🎉 Доступ открыт на 14 дней. Можно начинать пробный экзамен: Listening → Reading → Writing → Speaking.</div>`;
+     a.status="ACTIVE";sent=null;r.innerHTML=`<div class="note">🎉 Доступ открыт на 14 дней. Можно начинать пробный экзамен:</div><div class="parts"><span>🎧 Listening</span><span>📖 Reading</span><span>✍️ Writing</span><span>🗣 Speaking</span></div>`;
      bot(`✅ Клиент ${esc(a.name)} активировал код (заявка ${a.id}).`);};
   }}
 document.getElementById("tApply").onclick=()=>show("apply");document.getElementById("tAct").onclick=()=>show("act");
