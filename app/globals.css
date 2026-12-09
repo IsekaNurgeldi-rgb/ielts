@@ -423,3 +423,26 @@ html[lang=ru] .hero-copy h1,html[lang=kk] .hero-copy h1{font-size:clamp(2.4rem,5
 .report-preview-grid dd{margin:0;font-variant-numeric:tabular-nums;font-weight:700}
 .report-preview-grid dl div:last-child{border-color:var(--ink);font-weight:800}
 @media(max-width:760px){.report-preview-grid{grid-template-columns:minmax(0,1fr)}}
+/* Apply page: exam ticket */
+.apply-page{max-width:520px;margin:0 auto;padding:40px 20px 64px;display:grid;gap:20px}
+.apply-page h1{font-size:clamp(2rem,6vw,2.8rem)}
+.ticket{background:var(--navy);color:var(--ivory);border-radius:18px;padding:22px;position:relative;overflow:hidden}
+.ticket::before,.ticket::after{content:"";position:absolute;top:62%;width:22px;height:22px;border-radius:50%;background:var(--paper)}
+.ticket::before{left:-11px}.ticket::after{right:-11px}
+.ticket-label{color:var(--sand);font-size:.82rem;font-weight:700}
+.ticket h2{font-size:1.9rem;margin:4px 0 0}
+.ticket-parts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:12px}
+.ticket-parts span{background:#13243a;border-radius:8px;padding:7px 4px;text-align:center;font-size:.75rem;font-weight:700}
+.ticket-row{display:flex;justify-content:space-between;align-items:end;gap:8px;margin-top:18px;padding-top:16px;border-top:2px dashed #ffffff33}
+.ticket-row b{color:var(--ivory);display:block}
+.ticket-price{font:650 2.6rem/1 var(--heading);white-space:nowrap}.ticket-price small{font-size:1.1rem;color:var(--sand)}
+.apply-form{display:grid;gap:12px}
+.apply-form label{display:grid;gap:5px;font-weight:700;font-size:.9rem}
+.apply-form input,.apply-form select,.apply-form textarea{font-size:16px;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);min-height:48px;width:100%}
+.apply-form input:focus,.apply-form textarea:focus{outline:none;border-color:var(--ink)}
+.apply-form .apply-check{display:flex;gap:10px;align-items:center;font-weight:600}
+.apply-form .apply-check input{width:22px;height:22px;min-height:0;accent-color:var(--red);flex:none}
+.apply-cta{background:var(--red);color:#fff;border:0;border-radius:14px;min-height:54px;font-weight:700;font-size:1rem}
+.apply-note{color:var(--muted);font-size:.9rem}
+.apply-done{background:#e8f5ec;color:#14532d;border-radius:12px;padding:14px 16px;font-weight:600}
+.apply-error{color:var(--red);font-weight:700}
