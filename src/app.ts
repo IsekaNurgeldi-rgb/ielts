@@ -14,6 +14,7 @@ import { tutorChat } from './domain/ai';
 import { buildPlan, masteryForUser } from './domain/learning';
 import { getAll, getSetting } from './domain/settings';
 import { notifyAdminsStmts } from './domain/outbox';
+import { rateLimit } from './domain/security';
 import { handleUpdate, verifyWebhookSecret } from './telegram/bot';
 import { LESSONS, publicLesson } from './content/academy';
 import { page, STYLE } from './views/layout';
@@ -48,10 +49,19 @@ export function createApp(makeCtx: CtxFactory) {
   });
 
   // CSRF: state-changing API calls must be same-origin JSON with the custom header.
+  app.use('*', async (c, next) => {
+    if (c.req.method !== 'GET' && c.req.method !== 'HEAD' && c.req.path !== '/telegram/webhook') {
+      // With Referrer-Policy: no-referrer, browsers send "Origin: null" on form posts; then Sec-Fetch-Site decides.
+      const origin = c.req.header('origin');
+      const site = c.req.header('sec-fetch-site');
+      if (origin && origin !== 'null' && hostOf(origin) !== new URL(c.req.url).host) return c.text('Запрос отклонён.', 403);
+      if (origin === 'null' && site !== 'same-origin') return c.text('Запрос отклонён.', 403);
+      if (site && site !== 'same-origin' && site !== 'none') return c.text('Запрос отклонён.', 403);
+    }
+    await next();
+  });
   app.use('/api/*', async (c, next) => {
     if (c.req.method !== 'GET') {
-      const origin = c.req.header('origin');
-      if (origin && new URL(origin).host !== new URL(c.req.url).host) return c.json({ ok: false, error: 'Запрос отклонён.' }, 403);
       if (c.req.header('x-br') !== '1' || !(c.req.header('content-type') ?? '').includes('application/json')) return c.json({ ok: false, error: 'Запрос отклонён.' }, 403);
     }
     await next();
@@ -90,6 +100,7 @@ export function createApp(makeCtx: CtxFactory) {
     const body = await c.req.json();
     if (body.target_band === '') delete body.target_band;
     const input = apps.applicationInput.parse(body);
+    if (!(await rateLimit(ctx, `apply:${c.req.header('cf-connecting-ip') ?? 'local'}`, 5, 3600_000))) return c.json({ ok: false, error: 'Слишком много заявок. Попробуйте позже.' }, 429);
     const r = await apps.createApplication(ctx, input);
     kickOutbox(c);
     return c.json({ ok: true, id: r.id });
@@ -171,6 +182,7 @@ export function createApp(makeCtx: CtxFactory) {
   app.post('/api/support', async (c) => {
     const b = z.object({ topic: z.string().trim().min(2).max(80), message: z.string().trim().min(2).max(2000), attempt_id: z.string().max(20).optional() }).parse(await c.req.json());
     const ctx = c.get('ctx'); const u = c.get('user'); const id = shortId('TK', 8);
+    if (!(await rateLimit(ctx, `support:${u.id}`, 10, 86_400_000))) return c.json({ ok: false, error: 'Слишком много обращений за сутки.' }, 429);
     if (b.attempt_id) await exams.getOwnAttempt(ctx, u.id, b.attempt_id);
     await ctx.db.batch([
       ctx.db.prepare(`INSERT INTO support_tickets (id,user_id,topic,message,attempt_id,status,created_at) VALUES (?,?,?,?,?,'OPEN',?)`).bind(id, u.id, b.topic, b.message, b.attempt_id ?? null, ctx.now()),
@@ -254,6 +266,7 @@ export function createApp(makeCtx: CtxFactory) {
   return app;
 }
 
+function hostOf(u: string) { try { return new URL(u).host; } catch { return '\u0000invalid'; } }
 function routePattern(p: string) { return p.replace(/\/(EA|AP|BR-)[A-Z0-9]+/g, '/:id'); }
 
 async function setSession(c: C, token: string) {

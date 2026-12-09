@@ -131,8 +131,10 @@ export async function approve(ctx: Ctx, id: string, actor: string, opts: { free?
   const now = ctx.now();
   const startMode = opts.startMode ?? 'ON_ACTIVATION';
   // Re-use an existing account with the same contact (renewal) instead of creating a second account.
-  const prior = await one<{ id: string; status: string }>(ctx.db, `SELECT id,status FROM users WHERE contact=? AND status!='BLOCKED' ORDER BY created_at LIMIT 1`, app.contact);
-  const existing = prior?.status === 'ACTIVE' ? prior : null;   // renewal of an activated account
+  // Reuse only an ACTIVATED account (the contact was proven at activation). Unverified contacts never
+  // attach a new application to someone else's pending account.
+  const prior = await one<{ id: string; status: string }>(ctx.db, `SELECT id,status FROM users WHERE contact=? AND status='ACTIVE' ORDER BY created_at LIMIT 1`, app.contact);
+  const existing = prior;
   const userId = prior?.id ?? shortId('BR-', 6);
   const g = guard(id, 'APPROVED', app.version);
   const token = randomToken();
@@ -178,7 +180,12 @@ export function activationUrl(ctx: Ctx, token: string) {
 export async function refund(ctx: Ctx, id: string, actor: string) {
   const app = await mustApp(ctx, id);
   const now = ctx.now();
-  await transition(ctx, app, 'REFUNDED', actor, [
+  const ent = await one<{ id: string; user_id: string; starts_at: number | null; ends_at: number | null }>(ctx.db, 'SELECT * FROM entitlements WHERE application_id=? AND revoked_at IS NULL', id);
+  // Renewals stacked after this entitlement lose the refunded remaining time.
+  const remaining = ent?.ends_at ? Math.max(0, ent.ends_at - Math.max(now, ent.starts_at ?? now)) : 0;
+  const shift = ent && remaining > 0 ? [stmt(ctx.db, `UPDATE entitlements SET ends_at=MAX(?, ends_at-?) WHERE user_id=? AND id!=? AND revoked_at IS NULL AND ends_at>? AND ${guard(id, 'REFUNDED', app.version)}`,
+    now, remaining, ent.user_id, ent.id, ent.ends_at)] : [];
+  await transition(ctx, app, 'REFUNDED', actor, [...shift,
     stmt(ctx.db, `UPDATE payments SET status='REFUNDED', updated_at=? WHERE application_id=? AND status='CONFIRMED' AND ${guard(id, 'REFUNDED', app.version)}`, now, id),
     stmt(ctx.db, `UPDATE entitlements SET revoked_at=?, revoke_reason='REFUND' WHERE application_id=? AND revoked_at IS NULL AND ${guard(id, 'REFUNDED', app.version)}`, now, id),
   ]);

@@ -113,8 +113,10 @@ async function dispatch(ctx: Ctx, admin: string, action: string, a: string[], op
     case 'app': return appCard(ctx, admin, a[0]);
     case 'app_payreq': await apps.requestPayment(ctx, a[0], actor(admin)); return { ...await appCard(ctx, admin, a[0]), toast: 'Ожидаем оплату' };
     case 'app_paid': { const r = await apps.confirmPayment(ctx, a[0], actor(admin)); return { ...await appCard(ctx, admin, a[0]), toast: r.already ? 'Оплата уже подтверждена' : 'Оплата подтверждена' }; }
+    case 'app_free_ask': return { text: `Выдать БЕСПЛАТНЫЙ доступ по заявке ${a[0]} без оплаты?`, kb: [[await btn(ctx, admin, '✅ Да, бесплатно', 'app_free', [a[0]]), await btn(ctx, admin, 'Отмена', 'app', [a[0]])]] };
     case 'app_approve':
     case 'app_free': {
+      if (action === 'app_free') await confirmOnce();
       const r = await apps.approve(ctx, a[0], actor(admin), { free: action === 'app_free', startMode: (a[1] as 'IMMEDIATE') ?? 'ON_ACTIVATION' });
       const card = await appCard(ctx, admin, a[0]);
       if (r.already) return { ...card, toast: 'Уже одобрено — повторный доступ не создан' };
@@ -131,10 +133,12 @@ async function dispatch(ctx: Ctx, admin: string, action: string, a: string[], op
     case 'search': await setAwaiting(ctx, admin, 'search'); return { text: '🔎 Отправьте имя клиента или Client ID (например BR-ABC123).', kb: [await back()] };
     case 'client': return clientCard(ctx, admin, a[0]);
     case 'extend': await setAwaiting(ctx, admin, `extend|${a[0]}`); return { text: `На сколько дней продлить доступ ${a[0]}? Отправьте число.`, kb: [await back()] };
-    case 'block': await setUserBlocked(ctx, a[0], true, actor(admin)); return clientCard(ctx, admin, a[0], '⛔ Клиент заблокирован, сессии отозваны');
+    case 'block_ask': return { text: `Заблокировать ${a[0]}? Сессия будет отозвана, прогресс сохранится.`, kb: [[await btn(ctx, admin, '⛔ Да, заблокировать', 'block', [a[0]]), await btn(ctx, admin, 'Отмена', 'client', [a[0]])]] };
+    case 'newlink_ask': return { text: `Выдать новую ссылку входа для ${a[0]}? Текущая сессия и старые ссылки перестанут работать.`, kb: [[await btn(ctx, admin, '🔗 Да, выдать', 'newlink', [a[0]]), await btn(ctx, admin, 'Отмена', 'client', [a[0]])]] };
+    case 'block': await confirmOnce(); await setUserBlocked(ctx, a[0], true, actor(admin)); return clientCard(ctx, admin, a[0], '⛔ Клиент заблокирован, сессии отозваны');
     case 'unblock': await setUserBlocked(ctx, a[0], false, actor(admin)); return clientCard(ctx, admin, a[0], '✅ Разблокирован');
     case 'revoke': await revokeAllSessions(ctx, a[0], actor(admin)); return clientCard(ctx, admin, a[0], '🔒 Сессия отозвана');
-    case 'newlink': { const r = await issueRecoveryLink(ctx, a[0], actor(admin)); return clientCard(ctx, admin, a[0], `🔗 Новая одноразовая ссылка (старые и сессии отозваны):\n${r!.url}`); }
+    case 'newlink': { await confirmOnce(); const r = await issueRecoveryLink(ctx, a[0], actor(admin)); return clientCard(ctx, admin, a[0], `🔗 Новая одноразовая ссылка (старые и сессии отозваны):\n${r!.url}`); }
     case 'payments': return paymentsView(ctx, admin, Number(a[0] ?? 0));
     case 'subs': return subsView(ctx, admin);
     case 'exams': return examsView(ctx, admin);
@@ -215,7 +219,7 @@ async function appCard(ctx: Ctx, admin: string, id: string): Promise<View> {
   const pay = await one<{ status: string }>(ctx.db, 'SELECT status FROM payments WHERE application_id=?', id);
   const b = (t: string, act: string, args = [id]) => btn(ctx, admin, t, act, args);
   const kb: Keyboard = [];
-  if (a.status === 'PENDING') kb.push([await b('💳 Запросить оплату', 'app_payreq'), await b('🎁 Бесплатный доступ', 'app_free')]);
+  if (a.status === 'PENDING') kb.push([await b('💳 Запросить оплату', 'app_payreq'), await b('🎁 Бесплатный доступ', 'app_free_ask')]);
   if (a.status === 'AWAITING_PAYMENT') kb.push([await b('✅ Оплата получена', 'app_paid')]);
   if (a.status === 'PAID') kb.push([await b('✅ Одобрить (старт при активации)', 'app_approve')], [await b('✅ Одобрить (старт сейчас)', 'app_approve', [id, 'IMMEDIATE'])]);
   if (['PENDING', 'AWAITING_PAYMENT'].includes(a.status)) kb.push([await b('❌ Отклонить', 'app_reject'), await b('🚫 Отменить', 'app_cancel')]);
@@ -250,8 +254,8 @@ async function clientCard(ctx: Ctx, admin: string, id: string, note = ''): Promi
     text: `${note ? note + '\n\n' : ''}👤 ${u.name} (${u.id})\nСтатус: ${u.status}\nЦель: ${u.target_band ?? '—'}\nАктивирован: ${fmtDate(u.activated_at)}\nДоступ: ${acc.active ? 'активен до ' + fmtDate(acc.endsAt) : 'нет активной подписки'}\nКурсы: ${acc.courses.join(', ') || '—'}\nПопыток экзамена: ${acc.attemptsLeft}\nАктивная сессия: ${sess?.c ? 'да' : 'нет'}\nОткрытых сигналов безопасности: ${ev?.c ?? 0}`,
     kb: [
       [await b('➕ Продлить', 'extend'), await b('🔒 Отозвать сессию', 'revoke')],
-      [await b('🔗 Новая ссылка входа', 'newlink')],
-      [u.status === 'BLOCKED' ? await b('✅ Разблокировать', 'unblock') : await b('⛔ Заблокировать', 'block')],
+      [await b('🔗 Новая ссылка входа', 'newlink_ask')],
+      [u.status === 'BLOCKED' ? await b('✅ Разблокировать', 'unblock') : await b('⛔ Заблокировать', 'block_ask')],
       [await btn(ctx, admin, '⬅️ Клиенты', 'clients', ['0']), await btn(ctx, admin, '🏠 Меню', 'menu')],
     ],
   };
