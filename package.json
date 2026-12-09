@@ -1,0 +1,40 @@
+{
+  "name": "bandroom",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "dev": "wrangler dev",
+    "test": "vitest run",
+    "typecheck": "tsc",
+    "lint": "eslint src test public scripts",
+    "build": "wrangler deploy --dry-run --outdir dist",
+    "db:migrate:local": "wrangler d1 migrations apply bandroom --local",
+    "local": "tsx scripts/local-server.ts",
+    "pretest": "node scripts/embed.mjs",
+    "pretypecheck": "node scripts/embed.mjs",
+    "prebuild": "node scripts/embed.mjs",
+    "predev": "node scripts/embed.mjs",
+    "prelocal": "node scripts/embed.mjs"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@hono/node-server": "^2.1.11",
+    "hono": "^4.13.24",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^4.20260702.1",
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^26.6.11",
+    "eslint": "^10.16.0",
+    "tsx": "^4.23.15",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.75.0",
+    "vitest": "^5.1.2",
+    "wrangler": "^4.172.1"
+  },
+  "type": "module"
+}
