@@ -7,6 +7,7 @@ import type { Client,Payment,BrowserSession,Commercial,Audit,Conversation } from
 import type { Settings } from "./settings";
 import type { StoredExam } from "./manifest";
 import type { AttemptState } from "./question";
+import type { Application,OutboxRow,TgOp,TgState,TgUpdate,RecoveryRequest,SecurityEvent } from "./ops-types";
 
 type AttemptRow = {
   id: string; user_id: string; exam_id: string; skill: AttemptState["skill"]; mode: AttemptState["mode"]; run_id: string | null;
@@ -17,7 +18,7 @@ export type Profile = {id: string; email: string | null; target: number; vocabul
 export type KeyRow = {digest: string; exam_id: string; expires_at: string; created_at: string; revoked_at: string | null; redeemed_by: string | null; redeemed_at: string | null; label: string; commercial?: Commercial};
 type Entitlement = {user_id: string; exam_id: string; active: boolean};
 type Limit = {subject: string; scope: string; day: string; count: number};
-type Tables = {platform_settings:Settings;clients:Client;payments:Payment;browser_sessions:BrowserSession;admin_audit_logs:Audit;ai_conversations:Conversation;exams:StoredExam;exam_attempts: AttemptRow; profiles: Profile; access_keys: KeyRow; entitlements: Entitlement; request_limits: Limit};
+type Tables = {platform_settings:Settings;clients:Client;payments:Payment;browser_sessions:BrowserSession;admin_audit_logs:Audit;ai_conversations:Conversation;exams:StoredExam;exam_attempts: AttemptRow; profiles: Profile; access_keys: KeyRow; entitlements: Entitlement; request_limits: Limit;applications:Application;tg_outbox:OutboxRow;tg_updates:TgUpdate;tg_ops:TgOp;tg_admin_state:TgState;recovery_requests:RecoveryRequest;security_events:SecurityEvent};
 type Table = keyof Tables;
 type RecordRow = Tables[Table];
 let connection: DatabaseSync | undefined;

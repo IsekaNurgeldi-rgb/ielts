@@ -9,7 +9,7 @@
     "typecheck": "tsc --noEmit",
     "test": "playwright test",
     "lint": "eslint .",
-    "test:unit": "node --conditions=react-server --import tsx --test tests/scoring.test.ts tests/postgres.test.ts",
+    "test:unit": "node --conditions=react-server --import tsx --test tests/scoring.test.ts tests/postgres.test.ts tests/telegram.test.mts",
     "seed:exams": "node --env-file=.env.local --import tsx scripts/seed.ts",
     "export:exam": "tsx scripts/export-exam.ts"
   },

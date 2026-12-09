@@ -1,0 +1,11 @@
+export const APP_STATUSES=["PENDING","AWAITING_PAYMENT","PAID","APPROVED","ACTIVATION_PENDING","ACTIVE","REJECTED","CANCELLED","EXPIRED","REFUNDED"] as const;
+export type AppStatus=typeof APP_STATUSES[number];
+export type Application={id:string;name:string;contact:string;target:number|null;comment:string;plan_id:string;price_minor:number;currency:string;days:number;remaining:number|null;subscription:boolean;
+  status:AppStatus;version:number;free_grant:boolean;client_id:string|null;payment_id:string|null;key_digest:string|null;approved_by:string|null;approved_at:string|null;created_at:string;updated_at:string};
+export type OutMsg={text:string;buttons?:{text:string;op:string}[][]};
+export type OutboxRow={id:string;dedup:string;chat_id:string;payload:OutMsg;status:"PENDING"|"SENT"|"FAILED";attempts:number;next_at:string;last_error:string|null;created_at:string;sent_at:string|null};
+export type TgUpdate={id:string;created_at:string};
+export type TgOp={id:string;admin_id:string;action:string;args:string[];expires_at:string;used_at:string|null;created_at:string};
+export type TgState={id:string;awaiting:string|null;updated_at:string};
+export type RecoveryRequest={id:string;client_id:string;reason:string;status:"PENDING"|"APPROVED"|"REJECTED";decided_by:string|null;created_at:string;decided_at:string|null};
+export type SecurityEvent={id:string;client_id:string|null;type:string;detail:Record<string,unknown>;severity:"INFO"|"WARN"|"CRITICAL";resolved:boolean;created_at:string};
