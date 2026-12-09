@@ -313,6 +313,7 @@ $("adminLink").onclick=()=>{renderAdmin();show("admin");};
 async function boot(){
   try{const r=await fetch("exams.json");EX=await r.json();}catch{$("tickets").innerHTML=`<p class="err">Не удалось загрузить экзамены. Обновите страницу.</p>`;return;}
   renderHome();
+  const route=()=>{if(location.hash==="#admin"){renderAdmin();show("admin");}};route();addEventListener("hashchange",route);
   try{const user=await window.claude?.use?.("user");if(user&&await user.isOwner()) $("adminLink").classList.remove("hide");}catch{}
 }
 boot();
