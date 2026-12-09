@@ -105,6 +105,7 @@ textarea{min-height:320px;line-height:1.6;resize:vertical}
 .res b{font:650 40px/1 Oswald,sans-serif;display:block;margin-top:6px}
 .res .all{background:var(--navy);color:var(--ivory);border:0}
 .res .all span{color:var(--sand)}
+.kbox{background:var(--navy);color:var(--ivory);border-radius:14px;padding:16px;display:grid;gap:4px}.kbox .lbl{color:var(--sand)}.kbox b{color:var(--ivory)}
 .hide{display:none!important}
 .admin{padding-block:32px;display:grid;gap:16px;max-width:620px}
 code{font:700 16px ui-monospace,monospace;background:#fff3d6;padding:4px 8px;border-radius:6px;overflow-wrap:anywhere}
@@ -122,8 +123,8 @@ code{font:700 16px ui-monospace,monospace;background:#fff3d6;padding:4px 8px;bor
  </div></header>
  <main class="wrap">
   <section class="how">
-   <div><b>Запишитесь</b><p>Нажмите «Записаться за 500 ₸» и отправьте готовое сообщение администратору в Telegram.</p></div>
-   <div><b>Оплатите</b><p>Администратор пришлёт реквизиты. После оплаты вы получите личный код.</p></div>
+   <div><b>Оплатите</b><p>Нажмите «Записаться за 500 ₸», переведите 500 ₸ в Kaspi и нажмите «Я оплатил». Заявка уйдёт в Telegram одной кнопкой.</p></div>
+   <div><b>Получите код</b><p>Администратор проверит перевод и пришлёт личный код в Telegram, обычно в течение часа.</p></div>
    <div><b>Сдавайте</b><p>Введите код, и второй пробник откроется на этом устройстве. Прогресс сохраняется сам.</p></div>
   </section>
   <footer class="foot"><span>BANDROOM — независимая платформа. Баллы тренировочные и не являются официальным результатом IELTS.</span><button id="adminLink" class="hide">Панель администратора</button></footer>
@@ -142,7 +143,10 @@ code{font:700 16px ui-monospace,monospace;background:#fff3d6;padding:4px 8px;bor
 
 <script>
 {
-const ADMIN_TG="5972586843";
+const ADMIN_USER="rrrr101001";
+const KASPI="87056432404",KASPI_SHOW="+7 705 643 24 04",PRICE=500;
+const SITE="https://claude.ai/artifact/WDVQpQ15vLUeaC7dg6AHVZ";
+const tgLink=(text,user=ADMIN_USER)=>`https://t.me/${user}?text=${encodeURIComponent(text)}`;
 const SALT="bandroom-v1";
 const NAMES={listening:"Listening",reading:"Reading",writing:"Writing",speaking:"Speaking"};
 const TIME={listening:35*60,reading:60*60,writing:60*60,speaking:13*60};
@@ -175,16 +179,25 @@ function renderHome(){
   document.querySelectorAll("[data-code]").forEach(b=>b.onclick=codeForm);
 }
 function applyForm(){
-  sheet(`<h2>Записаться на пробник</h2><p class="small">Заполните, и мы подготовим сообщение для администратора.</p>
+  const no="BR-"+String(1000+crypto.getRandomValues(new Uint16Array(1))[0]%9000);
+  sheet(`<h2>Запись на пробник</h2><p class="small">Шаг 1 из 2 · ваши данные</p>
   <form id="af" style="display:grid;gap:12px"><label for="an">Имя<input id="an" required minlength="2" maxlength="80" autocomplete="name"></label>
-  <label for="ac">Телефон или Telegram<input id="ac" required minlength="5" maxlength="120"></label>
+  <label for="ac">Телефон или @username в Telegram<input id="ac" required minlength="5" maxlength="120"></label>
   <label for="at">Целевой балл, если есть<input id="at" type="number" min="4" max="9" step="0.5"></label>
-  <button class="btn">Подготовить сообщение</button></form><div id="aout"></div>`);
+  <button class="btn">Дальше: оплата</button></form>`);
   $("af").onsubmit=e=>{e.preventDefault();
-    const text=`Здравствуйте! Хочу пробный экзамен BANDROOM за 500 ₸.\nИмя: ${$("an").value.trim()}\nКонтакт: ${$("ac").value.trim()}\nЦель: ${$("at").value||"—"}`;
-    $("aout").innerHTML=`<div class="msg" id="amsg"></div><div class="btns"><button class="btn dark" id="acopy">Скопировать</button><a class="btn" href="tg://user?id=${ADMIN_TG}">Открыть Telegram</a></div><p class="small">Если Telegram не открылся, найдите администратора BANDROOM и вставьте сообщение.</p>`;
-    $("amsg").textContent=text;
-    $("acopy").onclick=async()=>{try{await navigator.clipboard.writeText(text);$("acopy").textContent="Скопировано ✓";}catch{$("acopy").textContent="Выделите текст выше";}};};
+    const name=$("an").value.trim(),contact=$("ac").value.trim(),target=$("at").value;
+    const text=`Здравствуйте! Оплатил(а) пробник BANDROOM.\nЗаявка: ${no}\nИмя: ${name}\nКонтакт: ${contact}\nЦель: ${target||"—"}\nСумма: ${PRICE} ₸ на Kaspi ${KASPI_SHOW}`;
+    $("sheetCard").innerHTML=`<h2>Оплата ${PRICE} ₸</h2><p class="small">Шаг 2 из 2 · заявка ${no}</p>
+     <div class="kbox"><span class="lbl">Kaspi перевод по номеру</span><span class="pr" style="font-size:30px">${KASPI_SHOW}</span><span class="lbl">Сумма: <b>${PRICE} ₸</b> · в комментарии: ${no}</span></div>
+     <button class="btn dark" id="kcopy">Скопировать номер</button>
+     <p>Переведите ${PRICE} ₸ в Kaspi, затем нажмите кнопку ниже. Откроется Telegram с готовым сообщением, останется нажать «Отправить».</p>
+     <a class="btn" id="paid" href="${tgLink(text)}" target="_blank" rel="noopener">Я оплатил(а) — отправить заявку</a>
+     <p class="small">Код доступа придёт в Telegram после проверки оплаты, обычно в течение часа. Telegram администратора: @${ADMIN_USER}</p>
+     <button class="btn ghost" id="sheetClose">Закрыть</button>`;
+    $("sheetClose").onclick=closeSheet;
+    $("kcopy").onclick=async()=>{try{await navigator.clipboard.writeText(KASPI);$("kcopy").textContent="Номер скопирован ✓";}catch{$("kcopy").textContent=KASPI_SHOW;}};
+    $("paid").onclick=()=>{store.set("applied",{no,at:Date.now()});};};
 }
 function codeForm(){
   sheet(`<h2>Ввести код</h2><form id="cf" style="display:grid;gap:12px"><label for="cc">Код доступа<input id="cc" required placeholder="BR-XXXXXX-XXXX" spellcheck="false" autocapitalize="characters"></label><button class="btn">Открыть пробник</button></form><div id="cout"></div>`);
@@ -273,7 +286,7 @@ function results(){
   const report=`BANDROOM · ${cur.title}\nListening: ${raw("listening")}/40 (${L.toFixed(1)})\nReading: ${raw("reading")}/40 (${R.toFixed(1)})\n\nWriting Task 1:\n${s.writing[0]}\n\nWriting Task 2:\n${s.writing[1]}`;
   $("exam").innerHTML=`<div><h1>Ваш результат</h1><p class="small">Тренировочная оценка BANDROOM по Listening и Reading. Writing и Speaking оценивает преподаватель. Это не официальный результат IELTS.</p></div>
     <div class="res"><div><span>Listening</span><b>${L.toFixed(1)}</b><span class="small">${raw("listening")} из 40</span></div><div><span>Reading</span><b>${R.toFixed(1)}</b><span class="small">${raw("reading")} из 40</span></div><div class="all"><span>Среднее L+R</span><b>${(Math.round(avg*2)/2).toFixed(1)}</b></div></div>
-    <section class="q"><h3>Отправить Writing на проверку</h3><p class="small">Скопируйте отчёт с текстами и отправьте администратору в Telegram.</p><div class="btns"><button class="btn dark" id="rc">Скопировать отчёт</button><a class="btn" href="tg://user?id=${ADMIN_TG}">Открыть Telegram</a></div></section>
+    <section class="q"><h3>Отправить Writing на проверку</h3><p class="small">Одна кнопка: откроется Telegram с вашими текстами, нажмите «Отправить».</p><div class="btns"><a class="btn" href="${tgLink(report.slice(0,3500))}" target="_blank" rel="noopener">Отправить на проверку</a><button class="btn ghost" id="rc">Скопировать отчёт</button></div></section>
     <div class="btns"><button class="btn ghost" id="rv">Посмотреть ответы</button><button class="btn ghost" id="again">Пройти заново</button></div>`;
   $("rc").onclick=async()=>{try{await navigator.clipboard.writeText(report);$("rc").textContent="Скопировано ✓";}catch{$("rc").textContent="Не удалось скопировать";}};
   $("rv").onclick=()=>{skill="listening";sec=0;renderExam();};
@@ -283,11 +296,17 @@ function results(){
 /* admin: only the artifact owner sees it */
 async function renderAdmin(){
   const list=store.get("issued",[]);
-  $("admin").innerHTML=`<h1>Коды доступа</h1><p class="small">Создайте код после оплаты и отправьте ученику. Код открывает платный пробник на одном устройстве ученика.</p>
-   <label for="who">Для кого (имя или телефон)<input id="who" maxlength="80"></label><button class="btn" id="mk">Создать код</button><div id="mkout"></div>
+  $("admin").innerHTML=`<h1>Выдать код</h1><p class="small">Когда пришли деньги в Kaspi и сообщение в Telegram — заполните и нажмите одну кнопку.</p>
+   <label for="who">Имя клиента<input id="who" maxlength="80"></label>
+   <label for="tgc">Telegram клиента (@username), если есть<input id="tgc" maxlength="40" placeholder="@username"></label>
+   <button class="btn" id="mk">Создать код и отправить</button><div id="mkout"></div>
    <h2>Выданные коды</h2>${list.length?`<div class="scroll"><table><tr><th>Дата</th><th>Кому</th><th>Код</th></tr>${list.map(x=>`<tr><td>${esc(x.d)}</td><td>${esc(x.w)}</td><td>${esc(x.c)}</td></tr>`).join("")}</table></div>`:`<p class="small">Пока нет. Список хранится только в этом браузере.</p>`}`;
-  $("mk").onclick=async()=>{const c=await makeCode(),d=new Date();const row={d:`${d.getDate()}.${d.getMonth()+1}.${d.getFullYear()}`,w:$("who").value.trim()||"—",c};store.set("issued",[row,...list]);renderAdmin();
-    setTimeout(()=>{$("mkout").innerHTML=`<p class="okm">Код: <code id="nc"></code></p><button class="btn dark" id="cp">Скопировать</button>`;$("nc").textContent=c;$("cp").onclick=async()=>{try{await navigator.clipboard.writeText(c);$("cp").textContent="Скопировано ✓";}catch{}};},0);};
+  $("mk").onclick=async()=>{const c=await makeCode(),d=new Date(),who=$("who").value.trim()||"—",u=$("tgc").value.trim().replace(/^@/,"").replace(/[^\w]/g,"");
+    store.set("issued",[{d:`${d.getDate()}.${d.getMonth()+1}.${d.getFullYear()}`,w:who,c},...list]);
+    const msg=`Оплата получена, спасибо! Ваш код BANDROOM: ${c}\n\n1. Откройте сайт: ${SITE}\n2. Нажмите «Ввести код» и вставьте код.\n3. Нажмите «Начать». Удачи!`;
+    renderAdmin();
+    setTimeout(()=>{$("mkout").innerHTML=`<p class="okm">Код: <code id="nc"></code></p><div class="btns">${u?`<a class="btn" href="${tgLink(msg,u)}" target="_blank" rel="noopener">Отправить клиенту в Telegram</a>`:`<a class="btn" href="https://t.me/share/url?url=${encodeURIComponent(SITE)}&text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">Выбрать клиента в Telegram</a>`}<button class="btn ghost" id="cp">Скопировать сообщение</button></div>`;
+      $("nc").textContent=c;$("cp").onclick=async()=>{try{await navigator.clipboard.writeText(msg);$("cp").textContent="Скопировано ✓";}catch{}};},0);};
 }
 $("adminLink").onclick=()=>{renderAdmin();show("admin");};
 
