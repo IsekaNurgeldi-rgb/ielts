@@ -39,7 +39,7 @@ test("non-admin gets nothing; duplicate update ignored",async()=>{
   assert.equal(tg.sent.length,1);
 });
 test("application → payment → approve gives a code exactly once",async()=>{
-  const {id}=await apps.createApplication({name:"Айгерим",contact:"+7 700 000 00 00",target:7,plan:"full-30",comment:"",consent:true});
+  const {id}=await apps.createApplication({name:"Айгерим",contact:"+7 700 000 00 00",target:7,plan:"mock-1",comment:"",consent:true});
   const out=await processOutbox();assert.equal(out.sent,1);
   assert.match(tg.sent.at(-1)!.text,/Новая заявка/);
   await click(/Открыть заявку/);
