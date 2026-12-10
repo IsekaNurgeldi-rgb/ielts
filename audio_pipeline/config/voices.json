@@ -1,22 +1,54 @@
 {
-  "config_version": "2026-12-10.1",
+  "config_version": "2026-12-10.2",
   "standards": "AUDIO_QUALITY_STANDARDS.md",
   "provider": "chatterbox",
   "providers": {
-    "chatterbox": {"model": "ResembleAI/chatterbox", "native_sample_rate": 24000, "cost_per_char_usd": 0},
-    "elevenlabs": {"model_id": "eleven_multilingual_v2", "output_format": "pcm_44100", "cost_per_char_usd": 0.0003,
-                   "note": "Not active: no API key and no paid plan. Settings below are a starting grid, untested."}
+    "chatterbox": {
+      "model": "ResembleAI/chatterbox",
+      "native_sample_rate": 24000,
+      "cost_per_char_usd": 0
+    },
+    "elevenlabs": {
+      "model_id": "eleven_multilingual_v2",
+      "output_format": "pcm_44100",
+      "cost_per_char_usd": 0.0003,
+      "note": "Not active: no API key and no paid plan. Settings below are a starting grid, untested."
+    }
   },
-  "budget": {"max_attempts_per_chunk": 3, "max_api_chars_per_run": 20000},
-  "chunking": {"max_chars": 230, "min_chars": 60},
+  "budget": {
+    "max_attempts_per_chunk": 3,
+    "max_api_chars_per_run": 20000
+  },
+  "chunking": {
+    "max_chars": 230,
+    "min_chars": 60
+  },
   "pauses_ms": {
     "comma_inside_chunk": "model",
-    "sentence": [320, 620],
-    "question_or_exclamation": [420, 700],
-    "paragraph": [700, 1100],
-    "turn": [250, 600],
-    "turn_after_question": [300, 520],
-    "section": [1600, 2200]
+    "sentence": [
+      320,
+      620
+    ],
+    "question_or_exclamation": [
+      420,
+      700
+    ],
+    "paragraph": [
+      700,
+      1100
+    ],
+    "turn": [
+      250,
+      600
+    ],
+    "turn_after_question": [
+      300,
+      520
+    ],
+    "section": [
+      1600,
+      2200
+    ]
   },
   "edge_fade_ms": 8,
   "room_tone_dbfs": -70,
@@ -27,20 +59,81 @@
       "provider": "chatterbox",
       "reference": "PRIVATE:ref_mama_best.wav",
       "consent": "Voice owner's spoken consent recorded 2026-12 (private, not in git)",
-      "params": {"exaggeration": 0.35, "cfg_weight": 0.3, "temperature": 0.8},
-      "seeds": [11, 23, 37],
-      "elevenlabs": {"stability": 0.5, "similarity_boost": 0.75, "style": 0.0, "use_speaker_boost": true, "speed": 1.0}
+      "params": {
+        "exaggeration": 0.35,
+        "cfg_weight": 0.3,
+        "temperature": 0.8
+      },
+      "seeds": [
+        11,
+        23,
+        37
+      ],
+      "elevenlabs": {
+        "stability": 0.5,
+        "similarity_boost": 0.75,
+        "style": 0.0,
+        "use_speaker_boost": true,
+        "speed": 1.0
+      }
     },
     "george_m": {
       "version": 1,
       "label": "Male British (Kokoro bm_george reference)",
       "provider": "chatterbox",
       "reference": "PRIVATE:ref_bm_george.wav",
-      "params": {"exaggeration": 0.35, "cfg_weight": 0.3, "temperature": 0.8},
-      "seeds": [11, 23, 37]
+      "params": {
+        "exaggeration": 0.35,
+        "cfg_weight": 0.3,
+        "temperature": 0.8
+      },
+      "seeds": [
+        11,
+        23,
+        37
+      ]
+    },
+    "papa_m": {
+      "version": 1,
+      "label": "Male (father, consented clone)",
+      "provider": "chatterbox",
+      "reference": "PRIVATE:ref_papa_best.wav",
+      "consent": "Voice owner's spoken consent recorded 2026-12-10 (private, not in git)",
+      "params": {
+        "exaggeration": 0.35,
+        "cfg_weight": 0.3,
+        "temperature": 0.8
+      },
+      "seeds": [
+        11,
+        23,
+        37
+      ]
     }
   },
-  "master": {"integrated_lufs": -19.0, "tolerance_lu": 2.0, "true_peak_dbtp": -1.5, "true_peak_limit_dbtp": -1.0, "lra_max": 11},
-  "export": {"archive": "wav_pcm16_native_rate", "delivery": {"codec": "libmp3lame", "bitrate": "160k", "note": "MPEG-2 Layer III at 24 kHz caps at 160 kbps; no upsampling"}},
-  "qc": {"max_wer": 0.08, "wpm": [115, 185], "max_silence_s": 2.5, "max_clipped_samples": 0, "min_speaker_similarity": 0.70}
+  "master": {
+    "integrated_lufs": -19.0,
+    "tolerance_lu": 2.0,
+    "true_peak_dbtp": -1.5,
+    "true_peak_limit_dbtp": -1.0,
+    "lra_max": 11
+  },
+  "export": {
+    "archive": "wav_pcm16_native_rate",
+    "delivery": {
+      "codec": "libmp3lame",
+      "bitrate": "160k",
+      "note": "MPEG-2 Layer III at 24 kHz caps at 160 kbps; no upsampling"
+    }
+  },
+  "qc": {
+    "max_wer": 0.08,
+    "wpm": [
+      115,
+      185
+    ],
+    "max_silence_s": 2.5,
+    "max_clipped_samples": 0,
+    "min_speaker_similarity": 0.7
+  }
 }

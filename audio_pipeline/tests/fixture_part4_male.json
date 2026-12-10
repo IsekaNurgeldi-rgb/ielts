@@ -1,0 +1,16 @@
+{
+ "title": "mock01-part4-test",
+ "blocks": [
+  {
+   "speaker": "papa_m",
+   "text": "Today we'll look at how a seed collection can remain useful for decades. A seed bank receives material from farms, research stations and plant surveys. A seed arriving in the post is not usually ready to enter cold storage. It is first checked for insects, sorted, and linked to the notes made by the collector.",
+   "break": "paragraph"
+  },
+  {
+   "speaker": "papa_m",
+   "text": "Most of the seeds in a conventional bank can tolerate drying. The first preservation stage is a controlled reduction in moisture. The air around the sample is kept at a steady humidity so that seeds dry gradually. If the room were too warm or the drying too fast, the resulting sample might perform poorly in a later test.",
+   "break": "paragraph"
+  }
+ ],
+ "answers": []
+}
