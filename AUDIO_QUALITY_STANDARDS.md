@@ -88,3 +88,25 @@ python -m pytest audio_pipeline/tests -q
 This must pass before any change to `audio_pipeline/` is merged.
 
 `tests/regression_report.json` is the approved baseline build report.
+
+## 9. Cloned family voices (added 2026-12-11)
+
+- **Reference window.** `select_ref.py` must pick a window that is representative of the speaker, not just clean. The window's pitch median must stay within ~3 semitones of the speaker's whole recording, and its pitch movement must stay close to the whole recording's. A flat window makes the clone monotone. This was confirmed on the father's voice: the old window had 2.1 st pitch movement against 5.9 st overall, and a median of 115 Hz against ~90 Hz.
+- **Model conditioning.** Chatterbox conditions on the first 6 s of the reference for prosody and the first 10 s for timbre. References are therefore ~10–12 s long.
+- **Variants.** Variants start from the vendor defaults (exaggeration 0.5, cfg_weight 0.5, temperature 0.8) and change **one** parameter each. Never test a full grid.
+- **Approval.**
+  - A person approves with `voicecfg approve VARIANT --as VOICE --audio FILE --by NAME`.
+  - Before the change, the config is saved to `config/history/`.
+  - The baseline numbers are saved to `config/baselines/VOICE.json`.
+  - The approved audio is kept privately.
+- **Comparison.** Every later build of that voice is compared with `voicecfg compare`:
+  - pitch median within ±2 st;
+  - pitch movement within ±1.5 st;
+  - speech rate within ±15 %;
+  - speaker similarity to the approved take of at least 0.80.
+- **Rollback:** `voicecfg rollback`.
+- **Frozen settings.** `mama_f` settings are frozen, and a test enforces this.
+- **What measurements can and cannot show.**
+  - Pitch statistics, ASR and loudness are proxies. They are **not** proof of natural, human-sounding speech.
+  - Naturalness is decided by the site owner and the voice owner after listening.
+- **Labelling.** Public pages that play a cloned or synthetic voice must label it, for example: «Озвучка синтезирована (ИИ) на основе голоса, использованного с согласия владельца». Consent recordings stay private.

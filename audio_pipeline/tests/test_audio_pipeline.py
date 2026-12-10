@@ -120,3 +120,44 @@ def test_regression_baseline():
     """The approved reference build must keep passing all hard checks."""
     r = json.loads(REGRESSION.read_text())
     assert r["pass"] and r["global_wer"] <= pipeline.CFG["qc"]["max_wer"]
+
+
+# ---- father voice / lifecycle (2026-12-11)
+MAMA_FROZEN = {"exaggeration": 0.35, "cfg_weight": 0.3, "temperature": 0.8}
+
+
+def test_mama_settings_frozen():
+    v = pipeline.CFG["voices"]["mama_f"]
+    assert v["params"] == MAMA_FROZEN and v["reference"] == "PRIVATE:ref_mama_best.wav"
+
+
+def test_father_variants_change_one_parameter_from_vendor_defaults():
+    vendor = {"exaggeration": 0.5, "cfg_weight": 0.5, "temperature": 0.8}
+    vs = pipeline.CFG["voices"]
+    assert vs["papa_m_C"]["params"] == vendor
+    for k in ("papa_m_A", "papa_m_B"):
+        diff = [p for p in vendor if vs[k]["params"][p] != vendor[p]]
+        assert len(diff) == 1, (k, diff)
+    for k in ("papa_m_A", "papa_m_B", "papa_m_C"):
+        assert "consent" in vs[k] and len(vs[k]["seeds"]) <= pipeline.CFG["budget"]["max_attempts_per_chunk"]
+
+
+def test_rollback_and_approve_guard(tmp_path, monkeypatch):
+    from audio_pipeline import voicecfg
+    cfg = tmp_path / "voices.json"; cfg.write_text(json.dumps(pipeline.CFG))
+    monkeypatch.setattr(voicecfg, "CFG_P", cfg); monkeypatch.setattr(voicecfg, "HIST", tmp_path / "h")
+    assert voicecfg.approve("papa_m_C", "mama_f", "x", "me", str(tmp_path), None) == 1  # mama frozen
+    assert voicecfg.rollback() == 1  # nothing to roll back to
+    voicecfg.snapshot()
+    cfg.write_text("{}")
+    assert voicecfg.rollback() == 0 and json.loads(cfg.read_text())["voices"]
+
+
+def test_prosody_detects_monotone(tmp_path):
+    from audio_pipeline import prosody
+    sr = 16000; t = np.arange(sr * 3) / sr
+    flat = 0.3 * np.sin(2 * np.pi * 110 * t)
+    f = 110 * 2 ** (4 * np.sin(2 * np.pi * 0.7 * t) / 12)
+    moving = 0.3 * np.sin(2 * np.pi * np.cumsum(f) / sr)
+    sf.write(tmp_path / "f.wav", flat, sr); sf.write(tmp_path / "m.wav", moving, sr)
+    assert prosody.measure(str(tmp_path / "f.wav"))["f0_st_std"] < 0.5 < prosody.measure(str(tmp_path / "m.wav"))["f0_st_std"]
