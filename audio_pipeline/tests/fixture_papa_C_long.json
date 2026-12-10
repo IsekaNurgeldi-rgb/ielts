@@ -1,0 +1,56 @@
+{
+ "title": "papa-C-long",
+ "blocks": [
+  {
+   "speaker": "papa_m_C",
+   "text": "Today we'll look at how a seed collection can remain useful for decades. A seed bank receives material from farms, research stations and plant surveys. A seed arriving in the post is not usually ready to enter cold storage. It is first checked for insects, sorted, and linked to the notes made by the collector.",
+   "break": "paragraph"
+  },
+  {
+   "speaker": "papa_m_C",
+   "text": "Most of the seeds in a conventional bank can tolerate drying. The first preservation stage is a controlled reduction in moisture. The air around the sample is kept at a steady humidity so that seeds dry gradually. If the room were too warm or the drying too fast, the resulting sample might perform poorly in a later test.",
+   "break": "paragraph"
+  },
+  {
+   "speaker": "papa_m_C",
+   "text": "After drying, the sample goes into sealed containers. Many banks use laminated packets, because the layers keep moisture from entering again. Each packet receives an identifier before it is placed on a shelf. The label must survive the same conditions as the seeds.",
+   "break": "paragraph"
+  },
+  {
+   "speaker": "papa_m_C",
+   "text": "A long-term storage room is commonly kept at minus eighteen degrees Celsius. The cool temperature slows the changes that would otherwise reduce the life of the sample. A working collection used weekly may be kept separately so the long-term packets do not have to be warmed and cooled each time a visitor needs a sample.",
+   "break": "paragraph"
+  },
+  {
+   "speaker": "papa_m_C",
+   "text": "A duplicate collection is held in a second location. This does not require every office to have its own cold room. Two institutions can agree to hold duplicates for each other. The benefit is that a flood or a broken cooling system in one place won't destroy every copy.",
+   "break": "paragraph"
+  },
+  {
+   "speaker": "papa_m_C",
+   "text": "Staff periodically open a small sample. They record germination, which is the proportion that begins to grow under defined conditions. Results from tests at different dates allow staff to decide when to grow a replacement generation. They also check whether the test itself differed in temperature or light.",
+   "break": "paragraph"
+  },
+  {
+   "speaker": "papa_m_C",
+   "text": "Conventional storage has limits. Some seeds cannot tolerate drying, and there is little point lowering the temperature if the tissue has already been damaged. For material that can be grown again, staff sow the remaining seed, arrange pollination, observe the health of the plants, and harvest fresh seed. The observation stage is crucial: an unhealthy batch could produce a misleading replacement.",
+   "break": "paragraph"
+  },
+  {
+   "speaker": "papa_m_C",
+   "text": "For plants with very sensitive tissues, another possibility is cryopreservation. Scientists may preserve a small piece of tissue at very low temperatures and later try to regenerate a plant. This requires specialist facilities and does not work equally well for every species.",
+   "break": "paragraph"
+  },
+  {
+   "speaker": "papa_m_C",
+   "text": "When a packet is shared, the accompanying records tell the researcher where the material came from, when it was last grown, and what treatment it has received. Without that history, a result could be attributed to a plant variety when it was actually caused by storage or by differences in the collection site.",
+   "break": "paragraph"
+  },
+  {
+   "speaker": "papa_m_C",
+   "text": "The aim, in the long run, is to support crop diversity. No single collection can do this alone. Shared procedures and good records make it possible for different organisations to contribute to a long-term effort.",
+   "break": "paragraph"
+  }
+ ],
+ "answers": []
+}
