@@ -10,3 +10,8 @@ next-env.d.ts
 docs/audio-lab/v3_eq.wav
 docs/audio-lab/v5_eq.wav
 docs/voice/samples/mama-test.mp3
+
+# voice pipeline: private refs and build outputs
+private_refs/
+audio_out/
+*.chunks/

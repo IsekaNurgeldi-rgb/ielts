@@ -1,0 +1,221 @@
+{
+ "title": "mock01-part2-test",
+ "config_version": "2026-12-10.1",
+ "provider": "chatterbox",
+ "chunks": [
+  {
+   "id": "b00c0",
+   "speaker": "mama_f",
+   "wer": 0.0,
+   "edits": [],
+   "dur": 10.64,
+   "wpm_raw": 141,
+   "clipped": 0,
+   "repeats": [],
+   "similarity": 0.932,
+   "ok": true,
+   "seed": 37,
+   "attempt": 3
+  },
+  {
+   "id": "b00c1",
+   "speaker": "mama_f",
+   "wer": 0.0,
+   "edits": [],
+   "dur": 7.05,
+   "wpm_raw": 170,
+   "clipped": 0,
+   "repeats": [],
+   "similarity": 0.917,
+   "ok": true,
+   "seed": 11,
+   "attempt": 1
+  },
+  {
+   "id": "b01c0",
+   "speaker": "mama_f",
+   "wer": 0.0,
+   "edits": [],
+   "dur": 13.33,
+   "wpm_raw": 167,
+   "clipped": 0,
+   "repeats": [],
+   "similarity": 0.937,
+   "ok": true,
+   "seed": 11,
+   "attempt": 1
+  },
+  {
+   "id": "b01c1",
+   "speaker": "mama_f",
+   "wer": 0.0,
+   "edits": [],
+   "dur": 8.21,
+   "wpm_raw": 161,
+   "clipped": 0,
+   "repeats": [],
+   "similarity": 0.933,
+   "ok": true,
+   "seed": 23,
+   "attempt": 2
+  }
+ ],
+ "chunks_failed": [],
+ "global_wer": 0.0,
+ "global_edits": [],
+ "numbers_ok": true,
+ "repeats": [],
+ "master": {
+  "pass": true,
+  "checks": [
+   {
+    "check": "format/integrity",
+    "pass": true,
+    "value": {
+     "codec": "pcm_s16le",
+     "sample_rate": 24000,
+     "channels": 1,
+     "bit_rate": 384000,
+     "duration": 40.897333,
+     "container": "wav"
+    },
+    "need": "decodes without errors"
+   },
+   {
+    "check": "mono",
+    "pass": true,
+    "value": 1,
+    "need": 1
+   },
+   {
+    "check": "integrated loudness",
+    "pass": true,
+    "value": -19.0,
+    "need": "-19.0\u00b12.0 LUFS"
+   },
+   {
+    "check": "true peak",
+    "pass": true,
+    "value": -1.5,
+    "need": "<= -1.0 dBTP"
+   },
+   {
+    "check": "loudness range",
+    "pass": true,
+    "value": 3.9,
+    "need": "<= 11 LU"
+   },
+   {
+    "check": "clipping",
+    "pass": true,
+    "value": 0,
+    "need": "0 samples at full scale"
+   },
+   {
+    "check": "long silences",
+    "pass": true,
+    "value": [],
+    "need": "no gap > 2.5 s"
+   },
+   {
+    "check": "speech rate",
+    "pass": true,
+    "value": 152.6,
+    "need": "[115, 185] wpm (incl. pauses)"
+   }
+  ],
+  "probe": {
+   "codec": "pcm_s16le",
+   "sample_rate": 24000,
+   "channels": 1,
+   "bit_rate": 384000,
+   "duration": 40.897333,
+   "container": "wav"
+  },
+  "loudness": {
+   "integrated_lufs": -19.0,
+   "lra": 3.9,
+   "true_peak_dbtp": -1.5
+  }
+ },
+ "delivery": {
+  "pass": true,
+  "checks": [
+   {
+    "check": "format/integrity",
+    "pass": true,
+    "value": {
+     "codec": "mp3",
+     "sample_rate": 24000,
+     "channels": 1,
+     "bit_rate": 160000,
+     "duration": 40.968,
+     "container": "mp3"
+    },
+    "need": "decodes without errors"
+   },
+   {
+    "check": "mono",
+    "pass": true,
+    "value": 1,
+    "need": 1
+   },
+   {
+    "check": "codec",
+    "pass": true,
+    "value": "mp3",
+    "need": "mp3/aac"
+   },
+   {
+    "check": "integrated loudness",
+    "pass": true,
+    "value": -19.4,
+    "need": "-19.0\u00b12.0 LUFS"
+   },
+   {
+    "check": "true peak",
+    "pass": true,
+    "value": -1.9,
+    "need": "<= -1.0 dBTP"
+   },
+   {
+    "check": "loudness range",
+    "pass": true,
+    "value": 3.9,
+    "need": "<= 11 LU"
+   },
+   {
+    "check": "clipping",
+    "pass": true,
+    "value": 0,
+    "need": "0 samples at full scale"
+   },
+   {
+    "check": "long silences",
+    "pass": true,
+    "value": [],
+    "need": "no gap > 2.5 s"
+   },
+   {
+    "check": "speech rate",
+    "pass": true,
+    "value": 152.3,
+    "need": "[115, 185] wpm (incl. pauses)"
+   }
+  ],
+  "probe": {
+   "codec": "mp3",
+   "sample_rate": 24000,
+   "channels": 1,
+   "bit_rate": 160000,
+   "duration": 40.968,
+   "container": "mp3"
+  },
+  "loudness": {
+   "integrated_lufs": -19.4,
+   "lra": 3.9,
+   "true_peak_dbtp": -1.9
+  }
+ },
+ "pass": true
+}

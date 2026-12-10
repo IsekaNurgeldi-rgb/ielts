@@ -1,0 +1,122 @@
+"""Unit + regression tests for the voice pipeline. Run:  python -m pytest audio_pipeline/tests -q"""
+import json
+import subprocess
+from pathlib import Path
+
+import numpy as np
+import pytest
+import soundfile as sf
+
+from audio_pipeline import pipeline, qc, textprep
+
+N = textprep.normalize
+
+
+@pytest.mark.parametrize("src,want", [
+    ("It costs £4.50 per hour.", "It costs four pounds fifty per hour."),
+    ("It costs $12.", "It costs twelve dollars."),
+    ("We open at 9:30 a.m.", "We open at nine thirty A M"),
+    ("Arrive by 10:00.", "Arrive by ten o'clock."),
+    ("The talk is on 12 May.", "The talk is on the twelfth of May."),
+    ("Deadline: March 3rd.", "Deadline: March the third."),
+    ("Built in 1998.", "Built in nineteen ninety-eight."),
+    ("Rates rose 2.5%.", "Rates rose two point five%."),
+    ("Call 01632 960 123 today.", "Call oh one six three two, nine six oh, one two three today."),
+    ("Meet Dr. Hale at the BBC.", "Meet Doctor Hale at the B B C."),
+    ("NASA funded it.", "NASA funded it."),
+    ("It's spelt R-E-E-D.", "It's spelt R, E, E, D."),
+    ("Room 14 on the 3rd floor.", "Room fourteen on the third floor."),
+    ("Postcode CB2 1TN.", "Postcode C B two one T N."),
+    ("About 12,500 visitors.", "About twelve thousand, five hundred visitors."),
+])
+def test_normalize(src, want):
+    assert N(src) == want
+
+
+def test_strip_markup_and_speakers():
+    assert N('A: Hello <break time="2.0s" /> **there** [laughs]') == "Hello there"
+    assert textprep.speaker_of("Tutor: Right.") == "Tutor"
+
+
+def test_answers_survive_normalization():
+    lines = ["B: It's Reed, R-E-E-D.", "A: The fee is £4.50 and we close at 9:30."]
+    assert textprep.check_answers(lines, ["reed", "4.50", "9:30"]) == []
+    assert textprep.check_answers(lines, ["northgate"]) == ["northgate"]
+
+
+def test_chunks_never_split_sentences_and_mark_turns():
+    script = {"title": "t", "blocks": [
+        {"speaker": "george_m", "text": "A: Good morning. " + "This is a long sentence about the library. " * 8 + "Can I help?"},
+        {"speaker": "mama_f", "text": "B: Yes, please."}]}
+    ch = pipeline.make_chunks(script)
+    assert all(len(c.text) <= pipeline.CFG["chunking"]["max_chars"] or "." not in c.text[:-1] for c in ch)
+    assert all(c.text.rstrip()[-1] in ".?!" for c in ch)
+    assert ch[-2].pause_after == "turn_after_question" and ch[-1].pause_after == "end"
+    assert ch[1].prev_text == ch[0].spoken
+
+
+def test_wer_edits():
+    w, ops = qc.wer("the archives are here".split(), "the archive are are here".split())
+    assert w == 0.5 and any("archives" in o for o in ops)
+    assert qc.repeated_ngrams("go to the to the shop".split(), 2) == ["to the"]
+
+
+def test_fade_and_trim_no_click():
+    sr = 24000
+    x = np.concatenate([np.zeros(sr), np.sin(np.arange(sr) * 0.1).astype("float32") * .5, np.zeros(sr)])
+    t = pipeline.trim(x, sr)
+    assert 0.9 * sr < len(t) < 1.2 * sr
+    f = pipeline.fade(t, sr, 8)
+    assert abs(f[0]) < 1e-3 and abs(f[-1]) < 1e-3
+
+
+def _tone(path, db, sr=24000, sec=6):
+    t = np.arange(sr * sec) / sr
+    sig = (np.sin(2 * np.pi * 220 * t) * (0.6 + 0.4 * np.sin(2 * np.pi * 3 * t))).astype("float32")
+    sf.write(path, sig * 10 ** (db / 20), sr)
+
+
+def test_qc_rejects_quiet_and_clipped(tmp_path):
+    p = tmp_path / "quiet.wav"; _tone(p, -30)
+    r = qc.file_checks(str(p))
+    assert not r["pass"] and not next(c for c in r["checks"] if c["check"] == "integrated loudness")["pass"]
+    c = tmp_path / "clip.wav"
+    sf.write(c, np.clip(np.sin(np.arange(48000) * .05) * 2, -1, 1).astype("float32"), 24000)
+    assert not qc.file_checks(str(c))["pass"]
+
+
+def test_qc_accepts_mastered(tmp_path):
+    p = tmp_path / "a.wav"; _tone(p, -30)
+    o = tmp_path / "b.wav"
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(p), "-af", "loudnorm=I=-19:TP=-1.5:LRA=11", "-ar", "24000", str(o)], check=True)
+    r = qc.file_checks(str(o))
+    assert r["pass"], r["checks"]
+
+
+def test_publish_gate(tmp_path):
+    (tmp_path / "report.json").write_text(json.dumps({"pass": False}))
+    assert pipeline.publish(str(tmp_path), "me", str(tmp_path / "x.mp3")) == 1
+    (tmp_path / "report.json").write_text(json.dumps({"pass": True}))
+    assert pipeline.publish(str(tmp_path), "", str(tmp_path / "x.mp3")) == 1
+
+
+def test_config_is_sane():
+    c = pipeline.CFG
+    m = c["master"]
+    assert -21 <= m["integrated_lufs"] <= -17 and m["true_peak_limit_dbtp"] <= -1
+    for v in c["voices"].values():
+        p = v["params"]
+        assert not (p["exaggeration"] >= 1 and p["cfg_weight"] >= 1), "never max everything"
+        assert not v["reference"].startswith("/"), "private refs are resolved via --refs, not absolute paths"
+    for lo, hi in (v for v in c["pauses_ms"].values() if isinstance(v, list)):
+        assert lo < hi
+
+
+REGRESSION = Path(__file__).parent / "regression_report.json"
+
+
+@pytest.mark.skipif(not REGRESSION.exists(), reason="no approved regression report yet")
+def test_regression_baseline():
+    """The approved reference build must keep passing all hard checks."""
+    r = json.loads(REGRESSION.read_text())
+    assert r["pass"] and r["global_wer"] <= pipeline.CFG["qc"]["max_wer"]

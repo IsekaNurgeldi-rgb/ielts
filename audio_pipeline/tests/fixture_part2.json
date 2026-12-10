@@ -1,0 +1,16 @@
+{
+ "title": "mock01-part2-test",
+ "blocks": [
+  {
+   "speaker": "mama_f",
+   "text": "Welcome to Riverside Hall. In its first life this building held a municipal workshop. We're now a shared space for study, repair, and local history. I'll describe the plan before we go inside, because the signs in the older wing can be easy to miss.",
+   "break": "paragraph"
+  },
+  {
+   "speaker": "mama_f",
+   "text": "Imagine standing in the south entrance with the courtyard ahead of you. There are three rooms on either side. The archives are halfway up the west side, in the middle of the three rooms on your left. The first room on that side is an exhibition room. Its door is sometimes open, so don't mistake it for the archives.",
+   "break": "paragraph"
+  }
+ ],
+ "answers": []
+}
