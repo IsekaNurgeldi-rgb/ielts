@@ -7,3 +7,5 @@ playwright-report/
 test-results/
 *.tsbuildinfo
 next-env.d.ts
+docs/audio-lab/v3_eq.wav
+docs/audio-lab/v5_eq.wav

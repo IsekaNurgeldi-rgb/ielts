@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Audio Quality Lab</title>
+<meta name="claude:search" content="Закрытая лаборатория сравнения качества озвучки Listening для BANDROOM: шесть образцов одного диалога с выровненной громкостью, технические параметры каждого и оценка по шести критериям от 1 до 10.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@650&family=Manrope:wght@500;700;800&display=swap">
+<style>
+/* VOICE work: инженерная таблица сравнения
+   IDEA лист прослушивания в студии звукозаписи: дорожки подряд, у каждой паспорт и бланк оценки
+   PICTURE сами дорожки с плеерами и полосой частотного диапазона
+   COLOUR paper, navy ink, red accent только для проблем
+   TYPE Oswald заголовки, Manrope текст
+   LAYOUT одна колонка карточек; на ноутбуке паспорт и оценка рядом */
+:root{color-scheme:light dark;--bg:light-dark(#faf7ef,#0b192c);--card:light-dark(#fff,#13243a);--ink:light-dark(#101d2e,#f3e8d3);--muted:light-dark(#5b5146,#b8a58b);--line:light-dark(#d6caba,#344050);--red:#e64b35;--ok:#1f9d55}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.55 Manrope,Arial,sans-serif;overflow-x:clip}
+h1,h2{font-family:Oswald,"Arial Narrow",sans-serif;font-weight:650;line-height:1.05;margin:0}
+.wrap{max-width:1100px;margin:auto;padding:28px max(4vw,16px) 60px;display:grid;gap:18px}
+h1{font-size:clamp(32px,5vw,46px)}
+.lead{color:var(--muted);max-width:72ch}
+.text{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;font-size:15px}
+.text p{margin:4px 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:20px}
+@media(max-width:760px){.card{grid-template-columns:minmax(0,1fr)}}
+.card h2{font-size:24px;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.card h2 small{font:700 13px Manrope;color:var(--muted)}
+audio{width:100%;margin:10px 0}
+dl{display:grid;grid-template-columns:max-content 1fr;gap:3px 12px;margin:0;font-size:14px}
+dt{color:var(--muted)}dd{margin:0;font-variant-numeric:tabular-nums}
+.bw{height:10px;border-radius:5px;background:var(--line);margin:8px 0 2px;overflow:hidden}.bw i{display:block;height:100%;background:var(--ink)}
+.issues{margin:10px 0 0;padding-left:18px;font-size:14px}.issues li.bad{color:var(--red)}.issues li.good{color:var(--ok)}
+.rate{display:grid;gap:8px;align-content:start}
+.rate label{display:grid;grid-template-columns:minmax(0,1fr) 52px;align-items:center;gap:8px;font-size:14px;font-weight:700}
+.rate input{width:100%;accent-color:var(--red);min-height:28px}
+.rate output{font:650 20px Oswald,sans-serif;text-align:right}
+.avg{font:650 28px Oswald,sans-serif}
+.btn{background:var(--red);color:#fff;border:0;border-radius:12px;min-height:46px;padding:10px 18px;font:700 15px Manrope;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}th,td{border-bottom:1px solid var(--line);padding:8px;text-align:left}td.n{text-align:right;font-variant-numeric:tabular-nums}
+pre{white-space:pre-wrap;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;font-size:13px}
+button:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+</style></head><body><main class="wrap">
+<div><h1>Audio Quality Lab — Listening</h1><p class="lead">Один и тот же фрагмент Part 1 (Mock 01) в шести вариантах. Громкость всех файлов выровнена до −26 LUFS только усилением, без эквалайзера и компрессии, чтобы громкость не влияла на впечатление. Все файлы — WAV без сжатия, так что вы слышите выход модели без потерь. Страница закрытая: открыть её можете только вы.</p></div>
+<section class="text"><b>Текст образца</b>
+<p><b>A:</b> Good morning, city tool library. This is Daniel speaking. How can I help?</p>
+<p><b>B:</b> Hello. I've just moved to the area, and I'd like to borrow some tools to put together a second-hand bookshelf. Do I need to pay every time I borrow something?</p>
+<p><b>A:</b> You join the library first, and standard loans are included. I can start the registration now if you like. What is your name?</p>
+<p><b>B:</b> Jasmine Reed. The last name is Reed: R, E, E, D. People often write it like the colour, but the middle two letters are both E.</p></section>
+<div class="row"><label style="display:flex;gap:8px;align-items:center;font-weight:700"><input type="checkbox" id="blind"> Слепое прослушивание (скрыть модели и перемешать)</label></div>
+<div id="list"></div>
+<section class="text"><h2>Итог</h2><div class="scroll"><table id="sum"></table></div>
+<div class="row" style="margin-top:12px"><button class="btn" id="copy">Скопировать оценки для Claude</button><button class="btn ghost" id="reset">Сбросить оценки</button></div><pre id="out" hidden></pre></section>
+</main>
+<script>
+{
+const V=[
+ {id:"c0",name:"Контроль: текущая запись сайта",model:"Неизвестный синтезатор (источник не найден в проекте)",params:"Исходный файл assets/listening/academic-01-1.mp3, первые 30 с",fmt:"MP3 → WAV для сравнения",src:"MP3 моно, 22 050 Гц, ≈18 кбит/с",sr:22050,dur:30.0,size:1323078,lufs:-15.2,hf:-26.1,bw:2135,clip:0,issues:[["bad","Битрейт ≈18 кбит/с: сильное сжатие, отсюда замыленность"],["bad","99,5 % энергии ниже 2,1 кГц: срезаны согласные s, t, f, th"],["bad","Один голос на обоих участников"]]},
+ {id:"v1",name:"Kokoro · George + Emma",model:"Kokoro-82M (Apache-2.0), британский английский",params:"voice bm_george / bf_emma, speed 1.0, паузы между репликами 0,38–0,6 с",fmt:"WAV PCM 16 бит",src:"нативный выход модели",sr:24000,dur:32.5,size:1559084,lufs:-24.0,hf:-13.7,bw:10076,clip:0,issues:[["good","Полный частотный диапазон до ≈10 кГц"],["good","Без клиппинга"],["bad","Интонация ровнее, чем у живого человека"]]},
+ {id:"v2",name:"Kokoro · Lewis + Isabella",model:"Kokoro-82M (Apache-2.0), британский английский",params:"voice bm_lewis / bf_isabella, speed 1.0, те же паузы",fmt:"WAV PCM 16 бит",src:"нативный выход модели",sr:24000,dur:33.4,size:1602284,lufs:-22.6,hf:-12.3,bw:10811,clip:0,issues:[["good","Самый широкий диапазон из всех, ≈10,8 кГц"],["good","Без клиппинга"],["bad","Интонация ровнее, чем у живого человека"]]},
+ {id:"v3",name:"Chatterbox · мужской + голос мамы",model:"Chatterbox (Resemble AI, MIT), клонирование по образцу",params:"мужской образец: Kokoro George; женский: запись Раушан Габдулиной (с её согласия); exaggeration 0.5, cfg 0.5",fmt:"WAV PCM 16 бит",src:"нативный выход модели",sr:24000,dur:33.0,size:1583598,lufs:-25.5,hf:-19.8,bw:6640,clip:0,issues:[["good","Живее интонация"],["bad","Диапазон уже, ≈6,6 кГц: голос мамы записан на телефон в комнате, модель переносит и эту окраску"],["bad","Английский с акцентом диктора образца"]]},
+ {id:"v4",name:"Chatterbox · по образцам George + Emma",model:"Chatterbox (MIT), клонирование по синтетическим образцам Kokoro",params:"exaggeration 0.5, cfg 0.5",fmt:"WAV PCM 16 бит",src:"нативный выход модели",sr:24000,dur:32.6,size:1566318,lufs:-23.1,hf:-14.5,bw:7868,clip:0,issues:[["good","Интонация живее, чем у Kokoro"],["good","Без клиппинга"],["bad","Пик −0,5 дБ, впритык к перегрузке"]]},
+ {id:"v5",name:"Chatterbox · спокойный темп, голос мамы",model:"Chatterbox (MIT)",params:"как v3, но exaggeration 0.35, cfg 0.3 — документированная настройка для более медленной, ровной подачи",fmt:"WAV PCM 16 бит",src:"нативный выход модели",sr:24000,dur:37.7,size:1808238,lufs:-24.8,hf:-20.4,bw:6104,clip:1,issues:[["good","Медленнее и спокойнее, ближе к темпу экзамена"],["bad","1 перегруженный отсчёт (пик 0 дБ)"],["bad","Самый узкий диапазон, ≈6,1 кГц"]]}
+];
+const C=[["nat","Естественность голоса"],["clean","Чистота звука"],["pron","Произношение"],["inton","Интонация"],["real","Реалистичность речи"],["ielts","Соответствие IELTS"]];
+const get=()=>{try{return JSON.parse(localStorage.getItem("lab:r"))||{}}catch{return {}}};
+const put=r=>{try{localStorage.setItem("lab:r",JSON.stringify(r))}catch{}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const kb=b=>(b/1024).toFixed(0)+" КБ";
+let order=V.map((_,i)=>i);
+function avg(id){const r=get()[id]||{};const v=C.map(([k])=>r[k]).filter(x=>x);return v.length?(v.reduce((a,b)=>a+b,0)/v.length):null;}
+function render(){
+  const blind=document.getElementById("blind").checked,r=get();
+  document.getElementById("list").innerHTML=order.map((i,n)=>{const v=V[i],rv=r[v.id]||{};
+   const title=blind?`Образец ${String.fromCharCode(65+n)}`:esc(v.name);
+   return `<article class="card"><div><h2>${title}<small>${blind?"":v.id}</small></h2>
+   <audio controls preload="metadata" src="${v.id}_eq.wav"></audio>
+   ${blind?`<p class="lead">Параметры скрыты до конца прослушивания.</p>`:`<dl><dt>Модель</dt><dd>${esc(v.model)}</dd><dt>Параметры</dt><dd>${esc(v.params)}</dd><dt>Источник</dt><dd>${esc(v.src)}</dd><dt>Формат</dt><dd>${esc(v.fmt)}, ${(v.sr*16/1000).toFixed(0)} кбит/с</dd><dt>Частота</dt><dd>${v.sr.toLocaleString("ru")} Гц</dd><dt>Длительность</dt><dd>${v.dur} с</dd><dt>Размер</dt><dd>${kb(v.size)}</dd><dt>Громкость до</dt><dd>${v.lufs} LUFS</dd><dt>ВЧ > 4 кГц</dt><dd>${v.hf} дБ</dd><dt>Кредиты API</dt><dd>0 — локальная модель</dd></dl>
+   <div class="bw" title="Частотный диапазон"><i style="width:${Math.min(100,v.bw/120)}%"></i></div><small class="lead">Диапазон речи: ${v.bw.toLocaleString("ru")} Гц из 12 000 возможных</small>
+   <ul class="issues">${v.issues.map(([c,t])=>`<li class="${c}">${esc(t)}</li>`).join("")}</ul>`}</div>
+   <div class="rate">${C.map(([k,l])=>`<label>${l}<output id="o-${v.id}-${k}">${rv[k]||"—"}</output><input type="range" min="1" max="10" value="${rv[k]||5}" data-id="${v.id}" data-k="${k}" aria-label="${l}"></label>`).join("")}<div>Среднее: <span class="avg" id="a-${v.id}">${avg(v.id)?.toFixed(1)??"—"}</span></div></div></article>`;}).join("");
+  document.querySelectorAll(".rate input").forEach(inp=>inp.oninput=()=>{const r=get();r[inp.dataset.id]={...(r[inp.dataset.id]||{}),[inp.dataset.k]:+inp.value};put(r);
+    document.getElementById(`o-${inp.dataset.id}-${inp.dataset.k}`).textContent=inp.value;document.getElementById(`a-${inp.dataset.id}`).textContent=avg(inp.dataset.id).toFixed(1);sum();});
+  document.querySelectorAll("audio").forEach(a=>a.onplay=()=>document.querySelectorAll("audio").forEach(b=>{if(b!==a)b.pause();}));
+  sum();
+}
+function sum(){const r=get();document.getElementById("sum").innerHTML=`<tr><th>Вариант</th>${C.map(([,l])=>`<th>${l}</th>`).join("")}<th>Среднее</th></tr>`+V.map(v=>`<tr><td>${esc(v.id)} · ${esc(v.name)}</td>${C.map(([k])=>`<td class="n">${(r[v.id]||{})[k]??"—"}</td>`).join("")}<td class="n"><b>${avg(v.id)?.toFixed(1)??"—"}</b></td></tr>`).join("");}
+document.getElementById("blind").onchange=e=>{order=V.map((_,i)=>i);if(e.target.checked)order.sort(()=>Math.random()-.5);render();};
+document.getElementById("reset").onclick=()=>{put({});render();};
+document.getElementById("copy").onclick=async()=>{const r=get();const t="Оценки Audio Lab:\n"+V.map(v=>`${v.id} ${v.name}: `+C.map(([k,l])=>`${l} ${(r[v.id]||{})[k]??"-"}`).join(", ")+` | среднее ${avg(v.id)?.toFixed(1)??"-"}`).join("\n");
+  const o=document.getElementById("out");o.hidden=false;o.textContent=t;try{await navigator.clipboard.writeText(t);document.getElementById("copy").textContent="Скопировано ✓";}catch{}};
+render();
+}
+</script></body></html>
