@@ -1,5 +1,5 @@
 {
-  "config_version": "2026-12-11.2",
+  "config_version": "2026-12-11.0332",
   "standards": "AUDIO_QUALITY_STANDARDS.md",
   "provider": "chatterbox",
   "providers": {
@@ -94,21 +94,25 @@
       ]
     },
     "papa_m": {
-      "version": 1,
-      "label": "Male (father, consented clone)",
       "provider": "chatterbox",
-      "reference": "PRIVATE:ref_papa_best.wav",
+      "reference": "PRIVATE:ref_papa_v2.wav",
       "consent": "Voice owner's spoken consent recorded 2026-12-10 (private, not in git)",
-      "params": {
-        "exaggeration": 0.35,
-        "cfg_weight": 0.3,
-        "temperature": 0.8
-      },
       "seeds": [
         11,
         23,
         37
-      ]
+      ],
+      "version": 2,
+      "label": "Father C: balance (vendor defaults)",
+      "params": {
+        "exaggeration": 0.5,
+        "cfg_weight": 0.5,
+        "temperature": 0.8
+      },
+      "approved_by": "site owner (chat 2026-12-11)",
+      "approved_at": "2026-12-11",
+      "approved_from": "papa_m_C",
+      "previous_snapshot": "voices.20261211-033225.837163069.json"
     },
     "papa_m_A": {
       "provider": "chatterbox",

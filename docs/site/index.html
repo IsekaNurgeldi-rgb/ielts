@@ -245,7 +245,7 @@ function renderExam(){
   if(skill==="listening"||skill==="reading"){
     const parts=cur.paper[skill],p=parts[sec];
     const nav=`<div class="secnav">${parts.map((x,i)=>`<button data-s="${i}" aria-current="${i===sec}">${skill==="listening"?"Part":"Passage"} ${i+1}</button>`).join("")}</div>`;
-    const left=skill==="listening"?`<div class="player"><b>${esc(p.title)}</b><audio controls preload="none" src="${esc(cur.audio[sec])}"></audio><p class="small">На экзамене запись звучит один раз. Здесь можно поставить на паузу.</p></div>`:
+    const left=skill==="listening"?`<div class="player"><b>${esc(p.title)}</b><audio controls preload="none" src="${esc(cur.audio[sec])}"></audio><p class="small">На экзамене запись звучит один раз. Здесь можно поставить на паузу.</p><p class="small">Озвучка синтезирована (ИИ) на основе голосов, использованных с согласия их владельцев.</p></div>`:
       `<article class="passage"><h3>${esc(p.title)}</h3>${String(p.text).split(/\n+/).map(t=>`<p>${esc(t)}</p>`).join("")}</article>`;
     E.innerHTML=`<div><h1>${NAMES[skill]}</h1><p class="small">${done?`Сдано. Результат: ${raw(skill)}/40, тренировочный балл ${band(skill).toFixed(1)}.`:"Ответы сохраняются автоматически."}</p></div>${nav}
       <div class="split">${left}<div class="qs">${p.questions.map(q=>qHtml(q,s,done)).join("")}</div></div>

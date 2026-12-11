@@ -161,3 +161,8 @@ def test_prosody_detects_monotone(tmp_path):
     moving = 0.3 * np.sin(2 * np.pi * np.cumsum(f) / sr)
     sf.write(tmp_path / "f.wav", flat, sr); sf.write(tmp_path / "m.wav", moving, sr)
     assert prosody.measure(str(tmp_path / "f.wav"))["f0_st_std"] < 0.5 < prosody.measure(str(tmp_path / "m.wav"))["f0_st_std"]
+
+
+def test_time_answer_said_in_words():
+    assert textprep.check_answers(["A: The desk is staffed until seven in the evening."], ["7 pm"]) == []
+    assert textprep.check_answers(["A: The desk is staffed until eight in the evening."], ["7 pm"]) == ["7 pm"]

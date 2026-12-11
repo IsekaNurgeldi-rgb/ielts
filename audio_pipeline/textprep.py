@@ -123,6 +123,13 @@ def check_answers(transcript_lines: list[str], answers: list[str]) -> list[str]:
         aw = " " + " ".join(words(a)) + " "
         nw = " " + " ".join(words(normalize(a))) + " "
         letters = " " + " ".join(words(", ".join(a.upper()))) + " "  # spelled answers
-        if aw not in raw and nw not in spoken and letters not in spoken:
+        alts = []
+        t = re.fullmatch(r"\s*(\d{1,2})\s*(a\.?m\.?|p\.?m\.?)\s*", a, re.I)
+        if t:  # "7 pm" may be said as "seven in the evening" / "seven o'clock in the morning"
+            n = num2words(int(t.group(1)))
+            parts = ["morning"] if t.group(2).lower().startswith("a") else ["afternoon", "evening", "night"]
+            alts = [f" {n} {mid}{p} " for p in parts for mid in ("in the ", "o'clock in the ", "at ")]
+            alts += [f" at {n} ", f" until {n} ", f" by {n} "]  # "closes at five" (clock time from context)
+        if aw not in raw and nw not in spoken and letters not in spoken and not any(x in spoken for x in alts):
             missing.append(a)
     return missing

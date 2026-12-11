@@ -1,0 +1,25 @@
+{
+ "voice": "papa_m",
+ "version": 2,
+ "metrics": {
+  "file": "delivery.mp3",
+  "dur_s": 174.9,
+  "f0_med_hz": 111.3,
+  "f0_st_std": 3.58,
+  "f0_range_st": 11.1,
+  "voiced_ratio": 0.19,
+  "pauses": 55,
+  "pause_mean_s": 0.52,
+  "pause_cv": 0.79,
+  "integrated_lufs": -19.4,
+  "lra": 4.2,
+  "true_peak_dbtp": -1.9,
+  "wpm": 171.2
+ },
+ "tolerance": {
+  "f0_med_st": 2.0,
+  "f0_std_st": 1.5,
+  "wpm_rel": 0.15,
+  "similarity_min": 0.8
+ }
+}
