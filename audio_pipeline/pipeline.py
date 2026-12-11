@@ -81,7 +81,7 @@ class Chatterbox:
     def __init__(self):
         import torch
         from chatterbox.tts import ChatterboxTTS
-        torch.set_num_threads(os.cpu_count() or 4)
+        torch.set_num_threads(int(os.environ.get("TTS_THREADS", os.cpu_count() or 4)))
         self.torch, self.m = torch, ChatterboxTTS.from_pretrained(device="cpu")
         self.sr = self.m.sr
 
@@ -228,7 +228,7 @@ def build(script_path: str, out: str, refs: str, redo: list[str]) -> int:
             log(out_p, {"stage": "chunk", "id": c.id, **{k: v for k, v in info.items() if k != "edits"}})
             if best is None or sc < best[0]:
                 best = (sc, x, info)
-            if info["ok"] and info["wer"] == 0:
+            if info["ok"]:  # first take that passes every hard check is kept (saves ~2x time)
                 break
         _, x, info = best
         sf.write(wav, x, sr, subtype="FLOAT")
