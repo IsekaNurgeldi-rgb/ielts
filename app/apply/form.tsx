@@ -15,7 +15,7 @@ export function ApplyForm({plan}:{plan:string}){
     <label>Телефон или Telegram<input name="contact" required minLength={5} maxLength={120} placeholder="+7 700 000 00 00"/></label>
     <label>Целевой балл, если есть<input name="target" type="number" min={4} max={9} step={0.5} placeholder="7.0"/></label>
     <label className="apply-check"><input type="checkbox" name="consent" required/>Согласен, чтобы со мной связались</label>
-    <button className="apply-cta" disabled={state==="sending"}>{state==="sending"?"Отправляем…":"Записаться за 500 ₸"}</button>
+    <button className="apply-cta" disabled={state==="sending"}>{state==="sending"?"Отправляем…":"Записаться за 300 ₸"}</button>
     {error&&<p className="apply-error" role="alert">{error}</p>}
   </form>;
 }
