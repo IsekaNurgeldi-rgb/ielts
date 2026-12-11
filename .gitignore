@@ -16,3 +16,5 @@ private_refs/
 audio_out/
 *.chunks/
 docs/site/audio/*.v2.mp3
+__pycache__/
+*.pyc
