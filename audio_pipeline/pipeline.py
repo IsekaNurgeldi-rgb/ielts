@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 import os
 import shutil
 import subprocess
@@ -174,8 +175,14 @@ def fade(x: np.ndarray, sr: int, ms: int) -> np.ndarray:
     return x
 
 
+def asr_words(s: str) -> list[str]:
+    """Words for comparison: ASR writes "10" / "Alright"; the script says "ten" / "All right"."""
+    s = re.sub(r"\balright\b", "all right", s, flags=re.I)
+    return textprep.words(textprep.normalize(s))
+
+
 def chunk_score(text: str, hyp: str, x: np.ndarray, sr: int, sim: float | None) -> tuple[float, dict]:
-    ref_w, hyp_w = textprep.words(text), textprep.words(hyp)
+    ref_w, hyp_w = asr_words(text), asr_words(hyp)
     w, ops = qc.wer(ref_w, hyp_w)
     nref_w = textprep.words(textprep.normalize(text))
     w2, ops2 = qc.wer(nref_w, hyp_w)
@@ -192,6 +199,19 @@ def chunk_score(text: str, hyp: str, x: np.ndarray, sr: int, sim: float | None) 
     ok = w <= q["max_wer"] and not clip and not rep and not bad_rate and (sim is None or sim >= q["min_speaker_similarity"])
     info["ok"] = bool(ok)
     return (0 if ok else 1.0) + 0.2 * bool(clip) + w + 0.5 * bad_rate + 0.3 * bool(rep) + (0 if sim is None else max(0, 0.8 - sim)), info
+
+
+def rescore(text: str, info: dict) -> dict:
+    """Re-apply the current check rules to a cached take (stored ASR text + measurements), no regeneration."""
+    if "hyp" not in info:
+        return info
+    w, ops = qc.wer(asr_words(text), asr_words(info["hyp"]))
+    q = CFG["qc"]
+    wps = info["wpm_raw"] / 60
+    sim = info.get("similarity")
+    ok = (w <= q["max_wer"] and not info.get("clipped") and not info.get("repeats") and 1.6 <= wps <= 3.9
+          and (sim is None or sim >= q["min_speaker_similarity"]))
+    return {**info, "wer": round(w, 3), "edits": ops[:8], "ok": bool(ok)}
 
 
 # ---------------------------------------------------------------- build
@@ -226,7 +246,7 @@ def build(script_path: str, out: str, refs: str, redo: list[str]) -> int:
         wav = out_p / "chunks" / f"{c.id}_{key}.wav"
         meta = wav.with_suffix(".json")
         if wav.exists() and meta.exists() and c.id not in redo:
-            c.result = json.loads(meta.read_text()); c.result["file"] = str(wav); continue
+            c.result = rescore(c.text, json.loads(meta.read_text())); c.result["file"] = str(wav); continue
         best = None
         for seed in voice["seeds"][: budget["max_attempts_per_chunk"]]:
             spent += len(c.spoken)
@@ -285,7 +305,7 @@ def build(script_path: str, out: str, refs: str, redo: list[str]) -> int:
     a, dsr = sf.read(deliv, dtype="float32")
     hyp = chk.transcribe(a, dsr)
     ref_words = textprep.words(" ".join(c.text for c in chunks))
-    gw, gops = qc.wer(ref_words, textprep.words(hyp))
+    gw, gops = qc.wer(asr_words(" ".join(c.text for c in chunks)), asr_words(hyp))
     gw2, gops2 = qc.wer(textprep.words(" ".join(c.spoken for c in chunks)), textprep.words(hyp))
     if gw2 < gw: gw, gops = gw2, gops2
     nums = [w for c in chunks for w in textprep.words(c.spoken) if w in NUMBER_WORDS]

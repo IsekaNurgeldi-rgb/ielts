@@ -166,3 +166,10 @@ def test_prosody_detects_monotone(tmp_path):
 def test_time_answer_said_in_words():
     assert textprep.check_answers(["A: The desk is staffed until seven in the evening."], ["7 pm"]) == []
     assert textprep.check_answers(["A: The desk is staffed until eight in the evening."], ["7 pm"]) == ["7 pm"]
+
+
+def test_asr_digits_and_alright_are_not_errors():
+    info = {"hyp": "Let's make it 10 days, which gets us 2 weekends. Alright.", "wpm_raw": 160, "clipped": 0, "repeats": [], "similarity": 0.84}
+    r = pipeline.rescore("Let's make it ten days, which gets us two weekends. All right.", info)
+    assert r["wer"] == 0 and r["ok"]
+    assert not pipeline.rescore("Let's make it ten days.", {**info, "hyp": "Let's make it 11 days."})["ok"]
