@@ -84,12 +84,19 @@ class Chatterbox:
         torch.set_num_threads(int(os.environ.get("TTS_THREADS", os.cpu_count() or 4)))
         self.torch, self.m = torch, ChatterboxTTS.from_pretrained(device="cpu")
         self.sr = self.m.sr
+        self._conds = {}
 
     def __call__(self, chunk: Chunk, voice: dict, ref: str, seed: int) -> np.ndarray:
-        self.torch.manual_seed(seed)
         p = voice["params"]
-        a = self.m.generate(chunk.spoken, audio_prompt_path=ref, exaggeration=p["exaggeration"],
-                            cfg_weight=p["cfg_weight"], temperature=p.get("temperature", 0.8))
+        key = (ref, p["exaggeration"])
+        if key not in self._conds:  # voice conditioning computed once per reference, not per chunk
+            self.m.prepare_conditionals(ref, exaggeration=p["exaggeration"])
+            self._conds[key] = self.m.conds
+        self.m.conds = self._conds[key]
+        self.torch.manual_seed(seed)
+        with self.torch.inference_mode():
+            a = self.m.generate(chunk.spoken, exaggeration=p["exaggeration"],
+                                cfg_weight=p["cfg_weight"], temperature=p.get("temperature", 0.8))
         return a.squeeze().cpu().numpy().astype("float32")
 
 
@@ -194,6 +201,9 @@ def log(out: Path, event: dict):
         f.write(json.dumps(event, ensure_ascii=False, default=lambda o: o.item() if hasattr(o, "item") else str(o)) + "\n")
 
 
+_MODELS: dict = {}
+
+
 def build(script_path: str, out: str, refs: str, redo: list[str]) -> int:
     out_p = Path(out); (out_p / "chunks").mkdir(parents=True, exist_ok=True)
     script = json.loads(Path(script_path).read_text())
@@ -202,8 +212,10 @@ def build(script_path: str, out: str, refs: str, redo: list[str]) -> int:
         log(out_p, {"stage": "script", "error": "answers not in spoken text", "missing": missing})
         print("SCRIPT CHECK FAILED, answers missing from spoken text:", missing); return 2
     chunks = make_chunks(script)
-    prov = {"chatterbox": Chatterbox, "elevenlabs": ElevenLabs}[CFG["provider"]]()
-    chk = Checker()
+    if "prov" not in _MODELS:  # models load once per process, reused for every script
+        _MODELS["prov"] = {"chatterbox": Chatterbox, "elevenlabs": ElevenLabs}[CFG["provider"]]()
+        _MODELS["chk"] = Checker()
+    prov, chk = _MODELS["prov"], _MODELS["chk"]
     budget, spent = CFG["budget"], 0
     rate = CFG["providers"][CFG["provider"]]["cost_per_char_usd"]
     sr = prov.sr
@@ -319,8 +331,25 @@ if __name__ == "__main__":
     import argparse
     ap = argparse.ArgumentParser()
     sub = ap.add_subparsers(dest="cmd", required=True)
-    b = sub.add_parser("build"); b.add_argument("script"); b.add_argument("--out", required=True)
+    b = sub.add_parser("build"); b.add_argument("script", nargs="+"); b.add_argument("--out", required=True,
+        help="output dir; with several scripts, a parent dir (one subdir per script)")
     b.add_argument("--refs", default=os.environ.get("BANDROOM_VOICE_REFS", "private_refs")); b.add_argument("--redo", nargs="*", default=[])
     p = sub.add_parser("publish"); p.add_argument("out"); p.add_argument("--approved-by", default=""); p.add_argument("--dest", required=True)
     a = ap.parse_args()
-    sys.exit(build(a.script, a.out, a.refs, a.redo) if a.cmd == "build" else publish(a.out, a.approved_by, a.dest))
+    if a.cmd == "publish":
+        sys.exit(publish(a.out, a.approved_by, a.dest))
+    if len(a.script) == 1:
+        sys.exit(build(a.script[0], a.out, a.refs, a.redo))
+    rc = 0
+    for sp in a.script:  # one process, one model load, many scripts; skips scripts already built
+        o = Path(a.out) / Path(sp).stem
+        if (o / "report.json").exists():
+            continue
+        try:  # shared queue: several workers can take the same list, each part is built once
+            Path(str(o) + ".lock").mkdir(parents=True)
+        except FileExistsError:
+            continue
+        r = build(sp, str(o), a.refs, a.redo)
+        print(Path(sp).stem, "exit", r, flush=True)
+        rc = rc or r
+    sys.exit(rc)
