@@ -178,6 +178,7 @@ def fade(x: np.ndarray, sr: int, ms: int) -> np.ndarray:
 def asr_words(s: str) -> list[str]:
     """Words for comparison: ASR writes "10" / "Alright"; the script says "ten" / "All right"."""
     s = re.sub(r"\balright\b", "all right", s, flags=re.I)
+    s = re.sub(r"\bDr\b\.?", "Doctor", s)
     return textprep.words(textprep.normalize(s))
 
 
@@ -232,13 +233,17 @@ def build(script_path: str, out: str, refs: str, redo: list[str]) -> int:
         log(out_p, {"stage": "script", "error": "answers not in spoken text", "missing": missing})
         print("SCRIPT CHECK FAILED, answers missing from spoken text:", missing); return 2
     chunks = make_chunks(script)
-    if "prov" not in _MODELS:  # models load once per process, reused for every script
-        _MODELS["prov"] = {"chatterbox": Chatterbox, "elevenlabs": ElevenLabs}[CFG["provider"]]()
+    if "chk" not in _MODELS:  # models load once per process, reused for every script
         _MODELS["chk"] = Checker()
-    prov, chk = _MODELS["prov"], _MODELS["chk"]
+    chk = _MODELS["chk"]
+
+    def prov(*args):  # TTS model loads only if some chunk really needs generating (re-assembly needs none)
+        if "prov" not in _MODELS:
+            _MODELS["prov"] = {"chatterbox": Chatterbox, "elevenlabs": ElevenLabs}[CFG["provider"]]()
+        return _MODELS["prov"](*args)
     budget, spent = CFG["budget"], 0
     rate = CFG["providers"][CFG["provider"]]["cost_per_char_usd"]
-    sr = prov.sr
+    sr = {"chatterbox": 24000, "elevenlabs": 44100}[CFG["provider"]]
     for c in chunks:
         voice = CFG["voices"][c.speaker]
         ref = str(Path(refs) / voice["reference"].removeprefix("PRIVATE:"))
